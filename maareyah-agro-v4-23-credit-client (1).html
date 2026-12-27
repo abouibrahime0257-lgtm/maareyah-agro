@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Maareyah Agro — Gestion de Stock &amp; Vendeurs</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --admin-dark: #162133;
+      --green: #16a34a; --green-bg: #f0fdf4; --green-bd: #22c55e;
+      --orange: #ea580c; --orange-bg: #fff7ed; --orange-bd: #fb923c;
+      --blue: #2563eb; --blue-bg: #eff6ff; --blue-bd: #3b82f6;
+      --purple: #7c3aed; --purple-bg: #f5f3ff; --purple-bd: #a78bfa;
+      --red: #dc2626; --red-bg: #fef2f2; --red-bd: #f87171;
+      --yellow: #ca8a04; --yellow-bg: #fefce8; --yellow-bd: #facc15;
+      --teal: #0d9488; --teal-bg: #f0fdfa; --teal-bd: #2dd4bf;
+      --coral: #e11d48; --coral-bg: #fff1f2; --coral-bd: #fda4af;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, #162133 0%, #1e3a5f 100%);
+    }
+    .login-box {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+    }
+    .login-brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+    .login-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    .field input[readonly] {
+      background: #f3f4f6;
+      color: #374151;
+      cursor: not-allowed;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #2563eb; }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #162133;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .login-note { margin-top: 14px; font-size: 11.5px; color: #6b7280; text-align: center; line-height: 1.4; }
+
+    /* MAIN APP */
+    #appScreen { display: none; max-width: 520px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 16px 12px;
+      background: #fff;
+      border-bottom: 1px solid #eef0f3;
+    }
+    .brand-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .container { padding: 14px; }
+
+    /* ADMIN DARK CARD */
+    .summary-card {
+      background: linear-gradient(135deg, #162133 0%, #1d2c42 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.18);
+      margin-bottom: 16px;
+    }
+    .summary-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .summary-label { font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; }
+    .pending-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid #d97706;
+      color: #fbbf24;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+    }
+    .pending-dot { position: absolute; top: -3px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; border: 2px solid #162133; }
+    .summary-amount { font-size: 29px; font-weight: 800; letter-spacing: -0.5px; margin-top: 6px; }
+    .summary-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .summary-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .pill-today { background: rgba(34,197,94,0.16); color: #4ade80; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .expenses-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 12px; min-width: 165px; cursor: pointer; }
+    .expenses-box-title { font-size: 11px; color: #cbd5e1; margin-bottom: 3px; }
+    .expenses-box-val { font-size: 16px; font-weight: 800; color: #fff; }
+
+    /* VENDOR NOTIF */
+    .vendor-notif { background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: 16px; padding: 13px 14px; margin-bottom: 14px; }
+    .vendor-notif h4 { margin: 0 0 8px; font-size: 13.5px; color: #312e81; }
+    .vendor-notif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .vn-item { background: #fff; border-radius: 10px; padding: 8px; text-align: center; border: 1px solid #e0e7ff; }
+    .vn-label { font-size: 10.5px; color: #64748b; }
+    .vn-val { font-size: 12.5px; font-weight: 800; color: #1e293b; margin-top: 2px; }
+
+    /* ACTION BUTTONS */
+    .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 18px; }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 12px;
+      border-radius: 15px;
+      border: 1.8px solid transparent;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .action-btn:active { transform: scale(0.98); }
+    .action-ico { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; background: rgba(255,255,255,0.7); }
+    .action-title { font-size: 13.5px; font-weight: 800; color: #111827; line-height: 1.2; }
+    .action-sub { font-size: 11.2px; color: #4b5563; margin-top: 2px; }
+
+    /* PRODUCTS */
+    .section-title { font-size: 16px; font-weight: 800; margin: 4px 0 10px; }
+    .tabs-cat { display: flex; gap: 8px; margin-bottom: 12px; }
+    .cat-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .cat-btn.active { background: #162133; color: #fff; border-color: #162133; }
+    .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .prod-card { background: #fff; border-radius: 14px; padding: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .prod-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .prod-name { font-size: 13px; font-weight: 800; color: #111827; }
+    .prod-stock { font-size: 10.5px; font-weight: 700; background: #f3f4f6; color: #374151; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .prod-price { font-size: 11.5px; color: #6b7280; margin-top: 6px; }
+    .prod-benefit { font-size: 11px; font-weight: 700; color: #15803d; margin-top: 3px; }
+    .prod-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px; }
+    .qty-box { display: flex; align-items: center; gap: 4px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .qty-val { font-size: 13px; font-weight: 800; min-width: 18px; text-align: center; }
+    .btn-go { border: none; background: #eff6ff; color: #1d4ed8; border-radius: 7px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* PANELS & LISTS */
+    .panel { background: #fff; border-radius: 16px; padding: 14px; border: 1px solid #e5e7eb; margin-bottom: 12px; }
+    .panel h3 { margin: 0 0 10px; font-size: 15px; }
+    .list-item { border-bottom: 1px solid #f1f5f9; padding: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .list-item:last-child { border-bottom: none; }
+    .li-title { font-size: 13.5px; font-weight: 700; }
+    .li-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .li-amt { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-top: 4px; }
+    .b-pending { background: #fef3c7; color: #b45309; }
+    .b-ok { background: #dcfce7; color: #15803d; }
+    .b-no { background: #fee2e2; color: #b91c1c; }
+    .btn-sm { border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 4px; }
+    .btn-ok { background: #16a34a; color: #fff; }
+    .btn-no { background: #dc2626; color: #fff; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      max-width: 520px; margin: 0 auto;
+      background: #fff; border-top: 1px solid #e5e7eb;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px; z-index: 20;
+    }
+    .nav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #6b7280; cursor: pointer; }
+    .nav-btn.active { color: #2563eb; }
+    .nav-ico { font-size: 19px; line-height: 1; }
+
+    /* MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.52); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 520px; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 18px 24px; max-height: 88vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .close-btn { border: none; background: #f3f4f6; width: 32px; height: 32px; border-radius: 50%; font-size: 17px; cursor: pointer; }
+    .modal-total { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 800; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #162133; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 100; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.22); max-width: 92vw; text-align: center; }
+    .ver-pill { display: inline-block; font-size: 10.5px; font-weight: 700; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 999px; }
+    .cloud-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .cloud-off { background: #f3f4f6; color: #4b5563; }
+    .cloud-on { background: #dcfce7; color: #15803d; }
+    .cloud-err { background: #fee2e2; color: #b91c1c; }
+    .chk-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+    .chk-row input { width: 18px; height: 18px; }
+    .lock-hint { font-size: 11.5px; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; display: none; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- LOGIN (Aucun compte affiché) -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-brand">🌿 <span class="brandNameTxt">Maareyah Agro</span></div>
+    <div class="login-sub">Connectez-vous avec votre identifiant et mot de passe</div>
+    <div id="loginError" class="login-error">Identifiant ou mot de passe incorrect.</div>
+    <form id="loginForm" autocomplete="off">
+      <div class="field"><label>Identifiant (ouverture)</label><input type="text" id="loginUser" placeholder="Identifiant" required></div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="loginPass" placeholder="••••••••" required></div>
+      <button type="submit" class="btn-primary">Se connecter</button>
+    </form>
+    <div class="login-note">Accès sécurisé et confidentiel. Aucun compte n'est affiché sur l'écran de connexion.</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen">
+  <div class="topbar">
+    <div>
+      <div class="brand-title">
+        🌿 <span class="brandNameTxt">Maareyah Agro</span>
+        <span class="ver-pill" id="appVersionBadge">v4.23</span>
+        <span class="cloud-pill cloud-off" id="cloudStatusBadge">☁️ Local</span>
+      </div>
+      <div class="brand-date" id="topSubtitle">Espace Administration</div>
+    </div>
+    <button class="user-pill" onclick="logout()">👤 <span id="topRoleLabel">Admin</span></button>
+  </div>
+
+  <!-- TAB: ACCUEIL -->
+  <div id="tab-home" class="tab-page active container">
+    <div id="adminSummaryCard" class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div class="summary-label">💼 Total vendeurs (Admin)</div>
+          <div class="summary-amount" id="adminTotalDue">0 FG</div>
+          <div class="summary-sub">Cumul à rendre de tous les vendeurs</div>
+        </div>
+        <div class="pending-badge" onclick="switchTab('requests')">
+          ⚙️ <span id="pendingCountTop">0</span> En attente
+          <span class="pending-dot" id="pendingDot"></span>
+        </div>
+      </div>
+      <div class="summary-bottom">
+        <div class="pill-today" id="adminTodayDelta">+0 FG aujourd'hui</div>
+        <div class="expenses-box" onclick="openSalariesModal()">
+          <div class="expenses-box-title">💰 Dépenses &amp; Salaires (Mois)</div>
+          <div class="expenses-box-val" id="adminMonthExpenses">0 FG</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" onclick="openBilanModal()" style="width:100%; border:1.5px solid rgba(56,189,248,0.45); background:rgba(14,165,233,0.16); color:#e0f2fe; border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+          📊 Bilan Dépenses &amp; Bénéfices (Jour / Mois)
+        </button>
+      </div>
+    </div>
+
+    <div id="vendorSummaryCard" style="display:none;">
+      <div class="summary-card">
+        <div class="summary-label">👤 Mon solde à rendre (<span id="vNameTitle">Vendeur</span>)</div>
+        <div class="summary-amount" id="vendorTotalDue">0 FG</div>
+        <div class="summary-sub">Seules vos opérations validées par l'admin modifient ce solde.</div>
+      </div>
+      <div class="vendor-notif">
+        <h4>🔔 Notifications du jour</h4>
+        <div class="vendor-notif-grid">
+          <div class="vn-item"><div class="vn-label">Stock ajouté</div><div class="vn-val" id="vnAdded">0 FG</div></div>
+          <div class="vn-item"><div class="vn-label">Rendu validé</div><div class="vn-val" id="vnPaid">0 FG</div></div>
+          <div class="vn-item"><div class="vn-label">Reste à payer</div><div class="vn-val" id="vnDue">0 FG</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOUTONS D'ACTION -->
+    <div style="margin-bottom:10px;">
+      <button type="button" id="btnCreditClientDirect" onclick="openCreditClientModal()" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:15px; border:1.8px solid #6366f1; background:#eef2ff; color:#1e1b4b; font-weight:800; font-size:14px; cursor:pointer;">
+        <span>💳 Crédit client (Nouveau / Encaisser)</span>
+        <span id="homeCreditBadge" style="background:#4f46e5; color:#fff; font-size:11.5px; padding:3px 9px; border-radius:999px;">0 FG</span>
+      </button>
+    </div>
+    <div id="actionsGrid" class="actions-grid"></div>
+
+    <!-- PRODUITS -->
+    <div class="section-title">📦 Produits &amp; Formats rapides</div>
+    <div class="tabs-cat">
+      <button class="cat-btn active" id="catPoissons" onclick="setCategory('poisson')">🐟 Poissons</button>
+      <button class="cat-btn" id="catPoulets" onclick="setCategory('poulet')">🍗 Poulets</button>
+    </div>
+    <div id="productsGrid" class="products-grid"></div>
+  </div>
+
+  <!-- TAB: RAPPORTS -->
+  <div id="tab-reports" class="tab-page container">
+    <div class="panel" id="vendorBalancesPanel"><h3>👥 Soldes par vendeur (Admin)</h3><div id="vendorBalancesList"></div></div>
+    <div class="panel"><h3>📦 Commandes (Jour &amp; Total par mois)</h3><div id="ordersSummary"></div><div id="ordersList" style="margin-top:8px;"></div></div>
+    <div class="panel" id="salariesReportPanel"><h3>💰 Dépenses &amp; Salaires du mois</h3><div id="salariesList"></div></div>
+    <div class="panel" id="clientCreditsPanel"><h3>💳 Crédits clients (En cours &amp; Soldés)</h3><div id="clientCreditsSummary" style="margin-bottom:8px;"></div><div id="clientCreditsList"></div></div>
+    <div class="panel"><h3>📋 Historique des opérations</h3><div id="historyList"></div></div>
+  </div>
+
+  <!-- TAB: DEMANDES -->
+  <div id="tab-requests" class="tab-page container">
+    <div class="panel"><h3 id="reqTitle">⚙️ Demandes en attente de validation</h3><div id="requestsList"></div></div>
+  </div>
+
+  <!-- TAB: PARAMETRES -->
+  <div id="tab-settings" class="tab-page container">
+    <div class="panel" id="firebasePanel" style="border: 1.8px solid #0d9488; background: #f3fdfb;">
+      <h3>☁️ Synchronisation Cloud Temps Réel (Firebase)</h3>
+      <div style="font-size:12px; color:#374151; margin-bottom:8px; line-height:1.4;">
+        Collez votre configuration Firebase (JSON ou objet JS avec <code>databaseURL</code>).
+      </div>
+      <div class="field">
+        <label>Clé de salle / Espace Cloud (optionnel)</label>
+        <input id="firebaseRoomInput" placeholder="Ex: maareyah_production">
+      </div>
+      <div class="field">
+        <label>Configuration Firebase</label>
+        <textarea id="firebaseCfgInput" rows="4" style="font-family:monospace;font-size:12px;" placeholder='{"apiKey":"...","databaseURL":"https://votre-projet-default-rtdb.firebaseio.com"}'></textarea>
+      </div>
+      <div class="row2">
+        <button class="btn-primary" style="background:#0d9488;" onclick="connectAndSaveFirebase()">⚡ Connecter &amp; Synchroniser</button>
+        <button class="btn-primary" style="background:#dc2626;" onclick="disconnectFirebase()">🔌 Déconnecter Cloud</button>
+      </div>
+      <div id="cloudDetailInfo" style="font-size:11.5px; color:#0f766e; margin-top:8px; font-weight:600;">Mode actuel : Local uniquement</div>
+    </div>
+
+    <div id="adminAllControls">
+      <div class="panel" style="border: 1.8px solid #3b82f6; background: #f8fbff;">
+        <h3>🔄 Mise à jour &amp; Identité de l'application</h3>
+        <div class="row2">
+          <div class="field"><label>Nom de l'app</label><input id="cfgAppName"></div>
+          <div class="field"><label>Version</label><input id="cfgVersion"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Devise</label><input id="cfgCurrency"></div>
+          <div class="field"><label>Lien mise à jour</label><input id="cfgUpdateUrl" placeholder="https://..."></div>
+        </div>
+        <div class="chk-row">
+          <input type="checkbox" id="cfgVendorLockPricing" onchange="savePricingLockSetting()">
+          <label for="cfgVendorLockPricing">🔒 Masquer prix d'achat et bénéfice pour les vendeurs (prix de vente visible et verrouillé)</label>
+        </div>
+        <div class="row2">
+          <button class="btn-primary" style="background:#2563eb;" onclick="saveAppSettings()">✅ Enregistrer</button>
+          <button class="btn-primary" style="background:#0f766e;" onclick="checkAppUpdate()">🔄 Ouvrir MàJ</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🎨 Modifier toutes les options (boutons)</h3>
+        <div class="field"><label>Choisir l'option à modifier</label><select id="editOptSelect" onchange="loadEditOption()"></select></div>
+        <div class="row2">
+          <div class="field"><label>Titre</label><input id="editOptTitle"></div>
+          <div class="field"><label>Sous-titre</label><input id="editOptSub"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Emoji</label><input id="editOptEmoji"></div>
+          <div class="field"><label>Couleur fond</label><input type="color" id="editOptBg" style="height:40px;padding:2px;"></div>
+          <div class="field"><label>Bordure</label><input type="color" id="editOptBd" style="height:40px;padding:2px;"></div>
+        </div>
+        <div class="chk-row"><input type="checkbox" id="editOptVendorVisible" onchange="syncOptionLivePreview()"><label for="editOptVendorVisible">Visible pour les vendeurs</label></div>
+        <div class="chk-row"><input type="checkbox" id="editOptNeedsApproval" onchange="syncOptionLivePreview()"><label for="editOptNeedsApproval">Validation Admin requise (vendeur)</label></div>
+        <div class="chk-row"><input type="checkbox" id="editOptEnabled" onchange="syncOptionLivePreview()"><label for="editOptEnabled">Option activée dans l'application</label></div>
+        <button class="btn-primary" style="background:#7c3aed;" onclick="saveEditOption()">💾 Sauvegarder cette option</button>
+      </div>
+
+      <div class="panel">
+        <h3>👥 Modifier les comptes (Admins &amp; Vendeurs)</h3>
+        <div class="field"><label>Choisir le compte</label><select id="editAccSelect" onchange="loadEditAccount()"></select></div>
+        <div class="row2">
+          <div class="field"><label>Identifiant</label><input id="editAccId"></div>
+          <div class="field"><label>Mot de passe</label><input id="editAccPass"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Nom affiché</label><input id="editAccName"></div>
+          <div class="field" id="editAccDueRow"><label>Solde à rendre</label><input type="number" id="editAccDue"></div>
+        </div>
+        <button class="btn-primary" style="background:#162133;" onclick="saveEditAccount()">Enregistrer le compte</button>
+      </div>
+
+      <div class="panel">
+        <h3>✏️ Modifier ou supprimer un produit</h3>
+        <div class="field"><label>Produit</label><select id="editProdSelect" onchange="loadEditProd()"></select></div>
+        <div class="row2">
+          <div class="field"><label>Nom</label><input id="editProdName"></div>
+          <div class="field"><label>Catégorie</label><select id="editProdCat"><option value="poisson">Poisson</option><option value="poulet">Poulet</option></select></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Prix unitaire</label><input type="number" id="editProdPrice" oninput="onEditProdUnitInput()"></div>
+          <div class="field"><label>Prix d'achat</label><input type="number" id="editProdBuyPrice" oninput="onEditProdBuyInput()"></div>
+          <div class="field"><label>Bénéfice</label><input type="number" id="editProdBenefit" readonly></div>
+        </div>
+        <div class="field"><label>Stock</label><input type="number" id="editProdStock"></div>
+        <div class="row2">
+          <button class="btn-primary" style="background:#16a34a;" onclick="saveEditProd()">Enregistrer</button>
+          <button class="btn-primary" style="background:#dc2626;" onclick="deleteEditProd()">Supprimer</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>➕ Ajouter un nouveau produit</h3>
+        <div class="row2">
+          <div class="field"><label>Catégorie</label><select id="newProdCat" onchange="toggleNewProdCategoryFields()"><option value="poisson">Poisson</option><option value="poulet">Poulet</option></select></div>
+          <div class="field"><label>Nom</label><input id="newProdName" placeholder="Ex: Tilapia"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Prix Kilo (vente)</label><input type="number" id="newProdPK" value="0" oninput="recalcNewProdAll()"></div>
+          <div class="field"><label>Prix d'achat Kilo</label><input type="number" id="newProdBuyK" value="0" oninput="recalcNewProdAll()"></div>
+          <div class="field"><label>Bénéfice / Kilo</label><input type="number" id="newProdBenK" value="0" readonly></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Format Carton de base</label><select id="newProdCartonKg" onchange="recalcNewProdAll()"><option value="20">Carton 20 kg</option><option value="10">Carton 10 kg</option></select></div>
+          <div class="field"><label>Formats à créer</label><select id="newProdCartonMode"><option value="both">Carton 10 kg &amp; 20 kg</option><option value="selected">Format sélectionné uniquement</option></select></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Prix Carton (vente)</label><input type="number" id="newProdPC" value="0" oninput="recalcNewProdAll()"></div>
+          <div class="field"><label>Prix d'achat Carton</label><input type="number" id="newProdBuyC" value="0" oninput="recalcNewProdAll()"></div>
+          <div class="field"><label>Bénéfice / Carton</label><input type="number" id="newProdBenC" value="0" readonly></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Achat Carton 10 kg (auto)</label><input type="number" id="newProdBuyC10" value="0" readonly></div>
+          <div class="field"><label>Achat / kg (auto)</label><input type="number" id="newProdBuyPerKgC" value="0" readonly></div>
+          <div class="field"><label>Bénéfice / kg (auto)</label><input type="number" id="newProdBenPerKgC" value="0" readonly></div>
+        </div>
+        <div class="row3" id="newProdPieceRow">
+          <div class="field"><label>Prix Pièce (Poulet)</label><input type="number" id="newProdPP" value="0" oninput="recalcNewProdAll()"></div>
+          <div class="field"><label>Prix d'achat Pièce</label><input type="number" id="newProdBuyP" value="0" oninput="recalcNewProdAll()"></div>
+          <div class="field"><label>Bénéfice / Pièce</label><input type="number" id="newProdBenP" value="0" readonly></div>
+        </div>
+        <div id="newProdMarginWarn" class="lock-hint">⚠️ Attention : un prix d'achat est supérieur ou égal au prix de vente (bénéfice = 0 ou négatif).</div>
+        <button class="btn-primary" onclick="addCustomProduct()">Ajouter au catalogue</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>💾 Sauvegarde &amp; Restauration (.JSON)</h3>
+      <button class="btn-primary" style="margin-bottom:8px; background:#2563eb;" onclick="exportJSON()">⬇️ Télécharger sauvegarde (.JSON)</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)">
+      <button class="btn-primary" style="background:#475569;" onclick="document.getElementById('importFile').click()">⬆️ Restaurer un fichier (.JSON)</button>
+    </div>
+
+    <div class="panel">
+      <button class="btn-primary" style="background:#dc2626;" onclick="logout()">🚪 Se déconnecter</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="nav-ico">🏠</span><span>Accueil</span></button>
+    <button class="nav-btn" id="nav-reports" onclick="switchTab('reports')"><span class="nav-ico">📊</span><span>Rapports</span></button>
+    <button class="nav-btn" id="nav-requests" onclick="switchTab('requests')"><span class="nav-ico">🔔</span><span>Demandes (<span id="navPendingCount">0</span>)</span></button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span class="nav-ico">⚙️</span><span>Paramètres</span></button>
+  </div>
+</div>
+
+<!-- MODAL: ACTION -->
+<div id="actionModalBg" class="modal-bg" onclick="if(event.target===this) closeModal('actionModalBg')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="actionModalTitle">Action</h3>
+      <button class="close-btn" onclick="closeModal('actionModalBg')">×</button>
+    </div>
+    <form id="actionForm" onsubmit="submitAction(event)">
+      <input type="hidden" id="actType">
+      <div class="field" id="fVendorRow"><label>Vendeur concerné</label><select id="actVendor" onchange="syncTransferRecipients()"></select></div>
+      <div class="field" id="fVendorToRow" style="display:none;"><label>Vendeur destinataire</label><select id="actVendorTo"></select></div>
+      <div class="field" id="fProdRow"><label>Produit &amp; Format</label><select id="actProduct" onchange="onActionProductChange()"></select></div>
+      <div class="row2" id="fQtyPriceRow">
+        <div class="field"><label>Quantité</label><input type="number" id="actQty" min="1" value="1" oninput="updateActionTotal()"></div>
+        <div class="field" id="fUnitPriceField"><label>Prix unitaire</label><input type="number" id="actUnitPrice" min="0" value="0" oninput="onModalUnitPriceInput()"></div>
+      </div>
+      <div class="row2" id="fBuyBenefitRow">
+        <div class="field" id="fBuyPriceField"><label>Prix d'achat unitaire</label><input type="number" id="actBuyPrice" min="0" value="0" oninput="onModalBuyPriceInput()"></div>
+        <div class="field" id="fBenefitRow"><label>Bénéfice estimé unitaire</label><input type="number" id="actBenefit" min="0" value="0" readonly></div>
+      </div>
+      <div id="marginWarning" class="lock-hint" style="display:none;">⚠️ Attention : le prix d'achat est supérieur ou égal au prix unitaire (bénéfice nul ou négatif).</div>
+      <div class="field" id="fDirectAmtRow" style="display:none;"><label>Montant total</label><input type="number" id="actDirectAmt" min="0" value="0" oninput="updateActionTotal()"></div>
+      <div class="field" id="fClientRow" style="display:none;"><label>Nom du client</label><input type="text" id="actClient" placeholder="Nom du client"></div>
+      <div class="field" id="fMotifRow" style="display:none;"><label>Motif (obligatoire)</label><input type="text" id="actMotif" placeholder="Ex: Casse, transport, glace, avarie..."></div>
+      <div class="modal-total" id="actTotalRow"><span>Total calculé</span><span id="actTotalLabel">0 FG</span></div>
+      <button type="submit" class="btn-primary" id="actSubmitBtn">Enregistrer</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: SALAIRES -->
+
+<!-- MODAL: BILAN DÉPENSES & BÉNÉFICES (JOUR / MOIS) -->
+<div id="bilanModalBg" class="modal-bg" onclick="if(event.target===this) closeModal('bilanModalBg')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📊 Bilan Dépenses &amp; Bénéfices</h3>
+      <button class="close-btn" onclick="closeModal('bilanModalBg')">×</button>
+    </div>
+    <div class="row2" style="margin-bottom:12px;">
+      <div class="field" style="margin-bottom:0;">
+        <label>Date (Jour)</label>
+        <input type="date" id="bilanDate" onchange="renderBilanModal()">
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Mois</label>
+        <input type="month" id="bilanMonth" onchange="renderBilanModal()">
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:10px;">
+      <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:14px; padding:12px;">
+        <div style="font-size:11.5px; color:#991b1b; font-weight:700;">💸 Dépenses du jour</div>
+        <div id="bilanExpDay" style="font-size:16px; font-weight:800; color:#7f1d1d; margin-top:4px;">0 FG</div>
+        <div id="bilanExpDaySub" style="font-size:10.5px; color:#b91c1c; margin-top:3px;">Opérations + charges</div>
+      </div>
+      <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:14px; padding:12px;">
+        <div style="font-size:11.5px; color:#9a3412; font-weight:700;">📅 Dépenses du mois</div>
+        <div id="bilanExpMonth" style="font-size:16px; font-weight:800; color:#7c2d12; margin-top:4px;">0 FG</div>
+        <div id="bilanExpMonthSub" style="font-size:10.5px; color:#c2410c; margin-top:3px;">Opérations + charges</div>
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:10px;">
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:14px; padding:12px;">
+        <div style="font-size:11.5px; color:#166534; font-weight:700;">📈 Bénéfices du jour</div>
+        <div id="bilanBenDay" style="font-size:16px; font-weight:800; color:#14532d; margin-top:4px;">0 FG</div>
+        <div id="bilanBenDaySub" style="font-size:10.5px; color:#15803d; margin-top:3px;">Ajouts &amp; commandes validés</div>
+      </div>
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px;">
+        <div style="font-size:11.5px; color:#1e40af; font-weight:700;">🗓️ Bénéfices du mois</div>
+        <div id="bilanBenMonth" style="font-size:16px; font-weight:800; color:#1e3a8a; margin-top:4px;">0 FG</div>
+        <div id="bilanBenMonthSub" style="font-size:10.5px; color:#1d4ed8; margin-top:3px;">Ajouts &amp; commandes validés</div>
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:12px;">
+      <div class="modal-total" style="margin-bottom:0; flex-direction:column; align-items:flex-start; gap:2px;">
+        <span style="font-size:11px; color:#64748b; font-weight:600;">Net du jour (Bén. − Dép.)</span>
+        <span id="bilanNetDay" style="font-size:14.5px; font-weight:800;">0 FG</span>
+      </div>
+      <div class="modal-total" style="margin-bottom:0; flex-direction:column; align-items:flex-start; gap:2px;">
+        <span style="font-size:11px; color:#64748b; font-weight:600;">Net du mois (Bén. − Dép.)</span>
+        <span id="bilanNetMonth" style="font-size:14.5px; font-weight:800;">0 FG</span>
+      </div>
+    </div>
+    <div id="bilanDetails" style="font-size:12px; color:#374151; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; line-height:1.5;"></div>
+  </div>
+</div>
+
+<!-- MODAL: CRÉDIT CLIENT -->
+<div id="creditClientModalBg" class="modal-bg" onclick="if(event.target===this) closeModal('creditClientModalBg')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>💳 Crédit client</h3>
+      <button class="close-btn" onclick="closeModal('creditClientModalBg')">×</button>
+    </div>
+    <form id="creditClientForm" onsubmit="submitCreditClient(event)">
+      <div class="field"><label>Mode</label>
+        <select id="ccMode" onchange="toggleCreditClientMode()">
+          <option value="new">➕ Nouveau crédit client (vente à crédit)</option>
+          <option value="pay">💵 Encaisser un règlement client</option>
+        </select>
+      </div>
+      <div class="field" id="ccVendorRow"><label>Vendeur concerné</label><select id="ccVendor"></select></div>
+      <div id="ccNewFields">
+        <div class="field"><label>Nom du client</label><input type="text" id="ccClientName" placeholder="Ex: Restaurant Nimba / M. Camara"></div>
+        <div class="field"><label>Téléphone (optionnel)</label><input type="text" id="ccClientPhone" placeholder="Ex: 622 00 00 00"></div>
+        <div class="field"><label>Produit &amp; Format</label><select id="ccProduct" onchange="updateCreditClientTotal()"></select></div>
+        <div class="row2">
+          <div class="field"><label>Quantité</label><input type="number" id="ccQty" min="1" value="1" oninput="updateCreditClientTotal()"></div>
+          <div class="field"><label>Prix unitaire</label><input type="number" id="ccUnitPrice" min="0" value="0" oninput="updateCreditClientTotal()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Acompte déjà versé</label><input type="number" id="ccPaidInit" min="0" value="0" oninput="updateCreditClientTotal()"></div>
+          <div class="field"><label>Échéance (optionnel)</label><input type="date" id="ccDueDate"></div>
+        </div>
+        <div class="modal-total"><span>Reste à crédit</span><span id="ccRemainingLabel">0 FG</span></div>
+      </div>
+      <div id="ccPayFields" style="display:none;">
+        <div class="field"><label>Choisir le crédit client</label><select id="ccSelectCredit" onchange="updateCreditPayPreview()"></select></div>
+        <div class="field"><label>Montant encaissé</label><input type="number" id="ccPayAmount" min="1" placeholder="Montant payé par le client"></div>
+        <div class="modal-total"><span>Reste actuel</span><span id="ccPayCurrentRem">0 FG</span></div>
+      </div>
+      <div class="field"><label>Note / Motif (optionnel)</label><input type="text" id="ccNote" placeholder="Ex: Livraison marché Madina"></div>
+      <button type="submit" class="btn-primary" id="ccSubmitBtn">Enregistrer le crédit client</button>
+    </form>
+  </div>
+</div>
+
+<div id="salaryModalBg" class="modal-bg" onclick="if(event.target===this) closeModal('salaryModalBg')">
+  <div class="modal">
+    <div class="modal-head"><h3>💰 Ajouter Salaire / Dépense du mois</h3><button class="close-btn" onclick="closeModal('salaryModalBg')">×</button></div>
+    <form onsubmit="submitSalary(event)">
+      <div class="field"><label>Type</label><select id="salType"><option value="Salaire">Salaire du mois</option><option value="Dépense mensuelle">Dépense mensuelle</option></select></div>
+      <div class="field"><label>Mois</label><input type="month" id="salMonth" value="2026-12" required></div>
+      <div class="field"><label>Montant</label><input type="number" id="salAmount" min="1" required></div>
+      <div class="field"><label>Bénéficiaire / Motif</label><input type="text" id="salMotif" required></div>
+      <button type="submit" class="btn-primary">Enregistrer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STATE = {
+  settings: {
+    appName: 'Maareyah Agro',
+    version: 'v4.23',
+    currency: 'FG',
+    updateUrl: '',
+    vendorLockPricing: true
+  },
+  accounts: [
+    { id: 'admin1', pass: 'admin123', role: 'admin', name: 'Admin 1' },
+    { id: 'admin2', pass: 'admin456', role: 'admin', name: 'Admin 2' },
+    { id: 'vendeur1', pass: 'v123', role: 'vendor', name: 'Vendeur 1' },
+    { id: 'vendeur2', pass: 'v123', role: 'vendor', name: 'Vendeur 2' },
+    { id: 'vendeur3', pass: 'v123', role: 'vendor', name: 'Vendeur 3' },
+    { id: 'vendeur4', pass: 'v123', role: 'vendor', name: 'Vendeur 4' }
+  ],
+  actionOptions: [
+    { key: 'ajout', title: 'Ajout de stock', sub: '+ bénéfices', emoji: '🟢', bg: '#f0fdf4', bd: '#22c55e', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'diminution', title: 'Diminution', sub: 'Sans baisse solde', emoji: '🟠', bg: '#fff7ed', bd: '#fb923c', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'versement', title: 'Versements', sub: 'Encaisser', emoji: '🔵', bg: '#eff6ff', bd: '#3b82f6', vendorVisible: false, needsApproval: true, enabled: true },
+    { key: 'transfert', title: 'Transfert', sub: 'Entre vendeurs', emoji: '🔄', bg: '#f5f3ff', bd: '#a78bfa', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'perte', title: 'Pertes', sub: 'Avec motif', emoji: '🔴', bg: '#fef2f2', bd: '#f87171', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'depense', title: 'Dépenses', sub: 'Motif & Validation', emoji: '🟡', bg: '#fefce8', bd: '#facc15', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'client', title: 'Envoi client', sub: 'Sortie directe', emoji: '🚚', bg: '#f0fdfa', bd: '#2dd4bf', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'commande', title: 'Commandes', sub: 'Jour & Mois', emoji: '📦', bg: '#fff1f2', bd: '#fda4af', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'credit_client', title: 'Crédit client', sub: 'Suivi & Encaissement', emoji: '💳', bg: '#eef2ff', bd: '#6366f1', vendorVisible: true, needsApproval: true, enabled: true }
+  ],
+  products: [
+    { id: 'bologi_k', cat: 'poisson', name: 'Bologui (Kilo)', unit: 'kg', price: 35000, buyPrice: 23000, benefit: 12000, stock: 0, qtyStep: 1 },
+    { id: 'bologi_c', cat: 'poisson', name: 'Bologui (Carton)', unit: 'ct', price: 335000, buyPrice: 230000, benefit: 105000, stock: 0, qtyStep: 1 },
+    { id: 'kouta_k', cat: 'poisson', name: 'Kouta (Kilo)', unit: 'kg', price: 40000, buyPrice: 30000, benefit: 10000, stock: 0, qtyStep: 1 },
+    { id: 'kouta_c', cat: 'poisson', name: 'Kouta (Carton)', unit: 'ct', price: 355000, buyPrice: 300000, benefit: 55000, stock: 0, qtyStep: 1 },
+    { id: 'sinapa_k', cat: 'poisson', name: 'Sinapa (Kilo)', unit: 'kg', price: 35000, buyPrice: 25000, benefit: 10000, stock: 0, qtyStep: 1 },
+    { id: 'sinapa_c', cat: 'poisson', name: 'Sinapa (Carton)', unit: 'ct', price: 280000, buyPrice: 220000, benefit: 60000, stock: 0, qtyStep: 1 },
+    { id: 'kaoure_k', cat: 'poisson', name: 'Kaouré (Kilo)', unit: 'kg', price: 35000, buyPrice: 28000, benefit: 7000, stock: 0, qtyStep: 1 },
+    { id: 'kaoure_c', cat: 'poisson', name: 'Kaouré (Carton)', unit: 'ct', price: 335000, buyPrice: 275000, benefit: 60000, stock: 0, qtyStep: 1 },
+    { id: 'tilapia_k', cat: 'poisson', name: 'Tilapia (Kilo)', unit: 'kg', price: 30000, buyPrice: 20000, benefit: 10000, stock: 0, qtyStep: 1 },
+    { id: 'tilapia_c', cat: 'poisson', name: 'Tilapia (Carton)', unit: 'ct', price: 255000, buyPrice: 220000, benefit: 35000, stock: 0, qtyStep: 1 },
+    { id: 'banani_k', cat: 'poisson', name: 'Banani (Kilo)', unit: 'kg', price: 34000, buyPrice: 27000, benefit: 7000, stock: 0, qtyStep: 1 },
+    { id: 'banani_c', cat: 'poisson', name: 'Banani (Carton)', unit: 'ct', price: 310000, buyPrice: 250000, benefit: 60000, stock: 0, qtyStep: 1 },
+    { id: 'pilon_c', cat: 'poulet', name: 'Pilon (Carton)', unit: 'ct', price: 40000, buyPrice: 35500, benefit: 4500, stock: 18, qtyStep: 1 },
+    { id: 'cuisse_c', cat: 'poulet', name: 'Cuisses (Carton)', unit: 'ct', price: 40000, buyPrice: 35500, benefit: 4500, stock: 30, qtyStep: 1 },
+    { id: 'entier_c', cat: 'poulet', name: 'Poulet entier (Carton)', unit: 'ct', price: 48000, buyPrice: 42500, benefit: 5500, stock: 25, qtyStep: 1 },
+    { id: 'aile_c', cat: 'poulet', name: 'Ailes (Carton)', unit: 'ct', price: 42000, buyPrice: 37500, benefit: 4500, stock: 16, qtyStep: 1 },
+    { id: 'foie_c', cat: 'poulet', name: 'Foie (Carton)', unit: 'ct', price: 35000, buyPrice: 31000, benefit: 4000, stock: 10, qtyStep: 1 },
+    { id: 'frites_c', cat: 'poulet', name: 'Frites (Carton)', unit: 'ct', price: 30000, buyPrice: 26500, benefit: 3500, stock: 20, qtyStep: 1 },
+    { id: 'coeur_c', cat: 'poulet', name: 'Cœur (Carton)', unit: 'ct', price: 32000, buyPrice: 28500, benefit: 3500, stock: 12, qtyStep: 1 }
+  ],
+  vendors: {
+    vendeur1: { name: 'Vendeur 1', due: 5400000 },
+    vendeur2: { name: 'Vendeur 2', due: 4150000 },
+    vendeur3: { name: 'Vendeur 3', due: 3200000 },
+    vendeur4: { name: 'Vendeur 4', due: 2100000 }
+  },
+  operations: [],
+  orders: [],
+  salaries: [],
+  clientCredits: [],
+  firebaseCfg: '',
+  firebaseRoom: 'maareyah_production'
+};
+
+let state = loadState();
+let currentUser = null;
+let currentCat = 'poisson';
+
+// === FIREBASE CLOUD SYNC ENGINE ===
+let cloudPollTimer = null;
+let cloudSource = null;
+let cloudConnected = false;
+let isApplyingRemote = false;
+
+function normalizeState(p) {
+  if (!p || typeof p !== 'object') return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  if (!p.settings) p.settings = JSON.parse(JSON.stringify(DEFAULT_STATE.settings));
+  if (typeof p.settings.vendorLockPricing !== 'boolean') p.settings.vendorLockPricing = true;
+  if (!p.accounts || !p.accounts.length) p.accounts = JSON.parse(JSON.stringify(DEFAULT_STATE.accounts));
+  if (!p.actionOptions || !p.actionOptions.length) p.actionOptions = JSON.parse(JSON.stringify(DEFAULT_STATE.actionOptions));
+  if (!p.products) p.products = JSON.parse(JSON.stringify(DEFAULT_STATE.products));
+  p.products = p.products.map(prod => ({
+    ...prod,
+    buyPrice: typeof prod.buyPrice === 'number' ? prod.buyPrice : Math.max(0, (prod.price || 0) - (prod.benefit || 0)),
+    benefit: typeof prod.benefit === 'number' ? prod.benefit : 0
+  }));
+  if (!p.vendors) p.vendors = JSON.parse(JSON.stringify(DEFAULT_STATE.vendors));
+  if (!p.operations) p.operations = [];
+  if (!p.orders) p.orders = [];
+  if (!p.salaries) p.salaries = [];
+  if (!p.clientCredits) p.clientCredits = [];
+  p.salaries = p.salaries.filter(s => !(s && s.id === 's1' && Number(s.amount) === 2450000));
+  if (!p.firebaseRoom) p.firebaseRoom = 'maareyah_production';
+  return p;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('maareyah_agro_v4');
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState(skipCloudPush = false) {
+  localStorage.setItem('maareyah_agro_v4', JSON.stringify(state));
+  if (!skipCloudPush && !isApplyingRemote && cloudConnected) {
+    pushStateToCloud();
+  }
+}
+
+function parseFirebaseConfig(rawCfg) {
+  if (!rawCfg || !rawCfg.trim()) return null;
+  let clean = rawCfg.trim();
+  clean = clean.replace(/^(const|let|var)\s+\w+\s*=\s*/i, '').replace(/;\s*$/, '');
+  let obj = null;
+  try {
+    obj = JSON.parse(clean);
+  } catch (e) {
+    const jsonLike = clean
+      .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+      .replace(/'/g, '"')
+      .replace(/,\s*([}\]])/g, '$1');
+    obj = JSON.parse(jsonLike);
+  }
+  let dbUrl = (obj.databaseURL || obj.databaseUrl || '').trim();
+  if (!dbUrl && obj.projectId) {
+    dbUrl = `https://${obj.projectId.trim()}-default-rtdb.firebaseio.com`;
+  }
+  dbUrl = dbUrl.replace(/\/+$/, '');
+  if (!dbUrl || !/^https?:\/\//i.test(dbUrl)) {
+    throw new Error('databaseURL ou projectId manquant dans la config Firebase.');
+  }
+  return { ...obj, databaseURL: dbUrl };
+}
+
+function getCloudEndpoint() {
+  const cfg = parseFirebaseConfig(state.firebaseCfg);
+  if (!cfg) return null;
+  const room = (state.firebaseRoom || 'maareyah_production').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+  const authParam = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : '';
+  return {
+    url: `${cfg.databaseURL}/maareyah_sync/${room}.json${authParam}`,
+    sseUrl: `${cfg.databaseURL}/maareyah_sync/${room}.json${authParam}`,
+    room,
+    dbUrl: cfg.databaseURL
+  };
+}
+
+function setCloudBadge(mode, text) {
+  const badge = document.getElementById('cloudStatusBadge');
+  const info = document.getElementById('cloudDetailInfo');
+  if (badge) {
+    badge.className = 'cloud-pill ' + (mode === 'on' ? 'cloud-on' : mode === 'err' ? 'cloud-err' : 'cloud-off');
+    badge.textContent = mode === 'on' ? '☁️ Cloud actif' : mode === 'err' ? '☁️ Erreur Cloud' : '☁️ Local';
+  }
+  if (info) info.textContent = text;
+}
+
+function stopCloudListeners() {
+  cloudConnected = false;
+  if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+  if (cloudSource) { try { cloudSource.close(); } catch (e) {} cloudSource = null; }
+}
+
+async function pullStateFromCloud(quiet = true) {
+  const ep = getCloudEndpoint();
+  if (!ep) return;
+  try {
+    const res = await fetch(ep.url + (ep.url.includes('?') ? '&' : '?') + '_t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const remoteData = await res.json();
+    if (remoteData && typeof remoteData === 'object' && remoteData.data) {
+      const incoming = normalizeState(remoteData.data);
+      incoming.firebaseCfg = state.firebaseCfg;
+      incoming.firebaseRoom = state.firebaseRoom;
+      const localSerialized = JSON.stringify({ ...state, firebaseCfg: undefined, firebaseRoom: undefined });
+      const remoteSerialized = JSON.stringify({ ...incoming, firebaseCfg: undefined, firebaseRoom: undefined });
+      if (localSerialized !== remoteSerialized) {
+        isApplyingRemote = true;
+        state = incoming;
+        localStorage.setItem('maareyah_agro_v4', JSON.stringify(state));
+        renderAll();
+        isApplyingRemote = false;
+        if (!quiet) toast('Données synchronisées depuis le Cloud.');
+      }
+    } else if (remoteData === null) {
+      await pushStateToCloud(true);
+    }
+    cloudConnected = true;
+    setCloudBadge('on', `Synchronisé en direct • Salle "${ep.room}"`);
+  } catch (err) {
+    cloudConnected = false;
+    setCloudBadge('err', `Connexion Cloud indisponible (${err.message})`);
+    if (!quiet) toast('Erreur Cloud : ' + err.message);
+  }
+}
+
+async function pushStateToCloud(quiet = true) {
+  const ep = getCloudEndpoint();
+  if (!ep) return;
+  try {
+    const payload = {
+      updatedAt: new Date().toISOString(),
+      updatedBy: currentUser ? currentUser.name : 'Système',
+      data: {
+        settings: state.settings,
+        accounts: state.accounts,
+        actionOptions: state.actionOptions,
+        products: state.products,
+        vendors: state.vendors,
+        operations: state.operations,
+        orders: state.orders,
+        salaries: state.salaries,
+        clientCredits: state.clientCredits
+      }
+    };
+    const res = await fetch(ep.url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    cloudConnected = true;
+    setCloudBadge('on', `Synchronisé en direct • Salle "${ep.room}" (${new Date().toLocaleTimeString('fr-FR')})`);
+  } catch (err) {
+    cloudConnected = false;
+    setCloudBadge('err', `Échec envoi Cloud (${err.message})`);
+    if (!quiet) toast('Erreur envoi Cloud : ' + err.message);
+  }
+}
+
+function startCloudSync(showToast = false) {
+  stopCloudListeners();
+  const ep = getCloudEndpoint();
+  if (!ep) {
+    setCloudBadge('off', 'Mode actuel : Local uniquement');
+    return;
+  }
+  pullStateFromCloud(!showToast).then(() => {
+    if (cloudConnected && showToast) toast('Cloud Firebase connecté et synchronisé.');
+  });
+
+  try {
+    if (typeof EventSource !== 'undefined') {
+      const sseUrl = ep.url + (ep.url.includes('?') ? '&' : '?') + 'accept=text/event-stream';
+      cloudSource = new EventSource(sseUrl);
+      cloudSource.addEventListener('put', () => { pullStateFromCloud(true); });
+      cloudSource.addEventListener('patch', () => { pullStateFromCloud(true); });
+      cloudSource.onerror = () => {};
+    }
+  } catch (e) {}
+
+  cloudPollTimer = setInterval(() => {
+    if (document.visibilityState !== 'hidden') pullStateFromCloud(true);
+  }, 5000);
+}
+
+async function connectAndSaveFirebase() {
+  const raw = document.getElementById('firebaseCfgInput').value.trim();
+  const room = (document.getElementById('firebaseRoomInput').value.trim() || 'maareyah_production');
+  try {
+    parseFirebaseConfig(raw);
+    state.firebaseCfg = raw;
+    state.firebaseRoom = room;
+    localStorage.setItem('maareyah_agro_v4', JSON.stringify(state));
+    startCloudSync(true);
+  } catch (err) {
+    setCloudBadge('err', err.message);
+    toast(err.message);
+  }
+}
+
+function disconnectFirebase() {
+  stopCloudListeners();
+  state.firebaseCfg = '';
+  localStorage.setItem('maareyah_agro_v4', JSON.stringify(state));
+  setCloudBadge('off', 'Cloud déconnecté • Mode Local uniquement');
+  toast('Synchronisation Cloud désactivée.');
+}
+
+function cur() { return (state.settings && state.settings.currency) ? state.settings.currency : 'FG'; }
+function fmt(n) { return (Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ' + cur(); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function monthStr() { return todayStr().slice(0, 7); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2800);
+}
+
+// LOGIN
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const found = state.accounts.find(a => a.id === u && a.pass === p);
+  if (!found) { document.getElementById('loginError').style.display = 'block'; return; }
+  document.getElementById('loginError').style.display = 'none';
+  currentUser = found;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('loginPass').value = '';
+  renderAll();
+  if (state.firebaseCfg && !cloudConnected) startCloudSync(false);
+});
+
+function logout() {
+  currentUser = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  renderAll();
+}
+function setCategory(cat) {
+  currentCat = cat;
+  document.getElementById('catPoissons').classList.toggle('active', cat === 'poisson');
+  document.getElementById('catPoulets').classList.toggle('active', cat === 'poulet');
+  renderProducts();
+}
+
+function renderAll() {
+  const s = state.settings;
+  document.querySelectorAll('.brandNameTxt').forEach(el => el.textContent = s.appName || 'Maareyah Agro');
+  document.getElementById('appVersionBadge').textContent = s.version || 'v4.23';
+  document.title = (s.appName || 'Maareyah Agro') + ' — Gestion';
+  if (!currentUser) return;
+
+  const isAdmin = currentUser.role === 'admin';
+  const dateLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('topSubtitle').textContent = (isAdmin ? 'Espace Administration' : currentUser.name) + ' • ' + dateLabel;
+  document.getElementById('topRoleLabel').textContent = isAdmin ? currentUser.name : currentUser.name;
+
+  document.getElementById('adminSummaryCard').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('vendorSummaryCard').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('vendorBalancesPanel').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('salariesReportPanel').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('adminAllControls').style.display = isAdmin ? 'block' : 'none';
+
+  const pending = state.operations.filter(o => o.status === 'pending' && (isAdmin || o.vendorId === currentUser.id));
+  document.getElementById('pendingCountTop').textContent = pending.length;
+  document.getElementById('navPendingCount').textContent = pending.length;
+  document.getElementById('pendingDot').style.display = pending.length ? 'block' : 'none';
+
+  const ag = document.getElementById('actionsGrid');
+  const visibleOpts = state.actionOptions.filter(o => o.enabled && (isAdmin || o.vendorVisible));
+  ag.innerHTML = visibleOpts.map(o => `
+    <button class="action-btn" style="background:${o.bg}; border-color:${o.bd};" onclick="openActionModal('${o.key}')">
+      <div class="action-ico">${o.emoji}</div>
+      <div>
+        <div class="action-title">${o.title}</div>
+        <div class="action-sub">${o.sub}</div>
+      </div>
+    </button>
+  `).join('');
+
+  if (isAdmin) {
+    const totalDue = Object.values(state.vendors).reduce((sum, v) => sum + v.due, 0);
+    document.getElementById('adminTotalDue').textContent = fmt(totalDue);
+    const today = todayStr();
+    const addedToday = state.operations.filter(o => o.date === today && o.status === 'approved' && o.type === 'ajout').reduce((sum, o) => sum + o.total, 0);
+    document.getElementById('adminTodayDelta').textContent = '+' + fmt(addedToday) + " aujourd'hui";
+    const mSal = state.salaries.filter(x => x.month === monthStr()).reduce((sum, x) => sum + x.amount, 0);
+    document.getElementById('adminMonthExpenses').textContent = fmt(mSal);
+
+    document.getElementById('cfgAppName').value = s.appName || '';
+    document.getElementById('cfgVersion').value = s.version || '';
+    document.getElementById('cfgCurrency').value = s.currency || 'FG';
+    document.getElementById('cfgUpdateUrl').value = s.updateUrl || '';
+    document.getElementById('cfgVendorLockPricing').checked = s.vendorLockPricing !== false;
+
+    const eo = document.getElementById('editOptSelect');
+    const prevO = eo.value;
+    eo.innerHTML = state.actionOptions.map(o => `<option value="${o.key}">${o.emoji} ${o.title}</option>`).join('');
+    if (prevO && state.actionOptions.some(o => o.key === prevO)) eo.value = prevO;
+    loadEditOption();
+
+    const ea = document.getElementById('editAccSelect');
+    const prevA = ea.value;
+    ea.innerHTML = state.accounts.map((a, i) => `<option value="${i}">${a.name} (${a.role === 'admin' ? 'Admin' : 'Vendeur'})</option>`).join('');
+    if (prevA && state.accounts[prevA]) ea.value = prevA;
+    loadEditAccount();
+
+    const ep = document.getElementById('editProdSelect');
+    const prevP = ep.value;
+    ep.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    if (prevP && state.products.some(p => p.id === prevP)) ep.value = prevP;
+    loadEditProd();
+    toggleNewProdCategoryFields();
+  } else {
+    const v = state.vendors[currentUser.id] || { name: currentUser.name, due: 0 };
+    document.getElementById('vNameTitle').textContent = v.name;
+    document.getElementById('vendorTotalDue').textContent = fmt(v.due);
+    const today = todayStr();
+    const vAdded = state.operations.filter(o => o.vendorId === currentUser.id && o.date === today && o.status === 'approved' && o.type === 'ajout').reduce((sum, o) => sum + o.total, 0);
+    const vPaid = state.operations.filter(o => o.vendorId === currentUser.id && o.date === today && o.status === 'approved' && o.type === 'versement').reduce((sum, o) => sum + o.total, 0);
+    document.getElementById('vnAdded').textContent = fmt(vAdded);
+    document.getElementById('vnPaid').textContent = fmt(vPaid);
+    document.getElementById('vnDue').textContent = fmt(v.due);
+  }
+
+  renderProducts();
+  renderReports();
+  renderRequests();
+
+  const cfgEl = document.getElementById('firebaseCfgInput');
+  const roomEl = document.getElementById('firebaseRoomInput');
+  if (cfgEl && document.activeElement !== cfgEl) cfgEl.value = state.firebaseCfg || '';
+  if (roomEl && document.activeElement !== roomEl) roomEl.value = state.firebaseRoom || 'maareyah_production';
+}
+
+function savePricingLockSetting() {
+  state.settings.vendorLockPricing = document.getElementById('cfgVendorLockPricing').checked;
+  saveState();
+  toast(state.settings.vendorLockPricing ? 'Verrouillage vendeurs activé.' : 'Verrouillage vendeurs désactivé.');
+}
+
+function saveAppSettings() {
+  state.settings.appName = document.getElementById('cfgAppName').value.trim() || 'Maareyah Agro';
+  state.settings.version = document.getElementById('cfgVersion').value.trim() || 'v4.23';
+  state.settings.currency = document.getElementById('cfgCurrency').value.trim() || 'FG';
+  state.settings.updateUrl = document.getElementById('cfgUpdateUrl').value.trim();
+  state.settings.vendorLockPricing = document.getElementById('cfgVendorLockPricing').checked;
+  saveState(); renderAll(); toast('Application mise à jour.');
+}
+function checkAppUpdate() {
+  const url = document.getElementById('cfgUpdateUrl').value.trim();
+  if (url) window.open(url, '_blank');
+  else toast('Exportez votre JSON avant de remplacer le fichier HTML.');
+}
+function loadEditOption() {
+  const key = document.getElementById('editOptSelect').value;
+  const o = state.actionOptions.find(x => x.key === key);
+  if (!o) return;
+  document.getElementById('editOptTitle').value = o.title;
+  document.getElementById('editOptSub').value = o.sub;
+  document.getElementById('editOptEmoji').value = o.emoji;
+  document.getElementById('editOptBg').value = o.bg;
+  document.getElementById('editOptBd').value = o.bd;
+  document.getElementById('editOptVendorVisible').checked = !!o.vendorVisible;
+  document.getElementById('editOptNeedsApproval').checked = !!o.needsApproval;
+  document.getElementById('editOptEnabled').checked = !!o.enabled;
+}
+function syncOptionLivePreview() {
+  const key = document.getElementById('editOptSelect').value;
+  const o = state.actionOptions.find(x => x.key === key);
+  if (!o) return;
+  o.vendorVisible = document.getElementById('editOptVendorVisible').checked;
+  o.needsApproval = document.getElementById('editOptNeedsApproval').checked;
+  o.enabled = document.getElementById('editOptEnabled').checked;
+  saveState();
+  renderActionsGridOnly();
+  refreshModalSubmitLabelIfOpen();
+}
+function renderActionsGridOnly() {
+  if (!currentUser) return;
+  const isAdmin = currentUser.role === 'admin';
+  const ag = document.getElementById('actionsGrid');
+  const visibleOpts = state.actionOptions.filter(o => o.enabled && (isAdmin || o.vendorVisible));
+  ag.innerHTML = visibleOpts.map(o => `
+    <button class="action-btn" style="background:${o.bg}; border-color:${o.bd};" onclick="openActionModal('${o.key}')">
+      <div class="action-ico">${o.emoji}</div>
+      <div>
+        <div class="action-title">${o.title}</div>
+        <div class="action-sub">${o.sub}</div>
+      </div>
+    </button>
+  `).join('');
+}
+function refreshModalSubmitLabelIfOpen() {
+  const bg = document.getElementById('actionModalBg');
+  if (!bg || !bg.classList.contains('open') || !currentUser) return;
+  const type = document.getElementById('actType').value;
+  const opt = state.actionOptions.find(o => o.key === type);
+  const needsApp = (currentUser.role !== 'admin' && opt && opt.needsApproval);
+  document.getElementById('actSubmitBtn').textContent = needsApp ? 'Envoyer pour validation admin' : 'Enregistrer & Valider';
+}
+function saveEditOption() {
+  const key = document.getElementById('editOptSelect').value;
+  const o = state.actionOptions.find(x => x.key === key);
+  if (!o) return;
+  o.title = document.getElementById('editOptTitle').value.trim() || o.title;
+  o.sub = document.getElementById('editOptSub').value.trim();
+  o.emoji = document.getElementById('editOptEmoji').value.trim() || o.emoji;
+  o.bg = document.getElementById('editOptBg').value;
+  o.bd = document.getElementById('editOptBd').value;
+  o.vendorVisible = document.getElementById('editOptVendorVisible').checked;
+  o.needsApproval = document.getElementById('editOptNeedsApproval').checked;
+  o.enabled = document.getElementById('editOptEnabled').checked;
+  saveState(); renderAll(); toast('Option enregistrée.');
+}
+function loadEditAccount() {
+  const idx = Number(document.getElementById('editAccSelect').value);
+  const a = state.accounts[idx];
+  if (!a) return;
+  document.getElementById('editAccId').value = a.id;
+  document.getElementById('editAccPass').value = a.pass;
+  document.getElementById('editAccName').value = a.name;
+  const isV = a.role === 'vendor';
+  document.getElementById('editAccDueRow').style.display = isV ? 'block' : 'none';
+  if (isV) document.getElementById('editAccDue').value = state.vendors[a.id]?.due || 0;
+}
+function saveEditAccount() {
+  const idx = Number(document.getElementById('editAccSelect').value);
+  const a = state.accounts[idx];
+  if (!a) return;
+  const oldId = a.id;
+  const newId = document.getElementById('editAccId').value.trim() || oldId;
+  const newName = document.getElementById('editAccName').value.trim() || a.name;
+  a.id = newId;
+  a.pass = document.getElementById('editAccPass').value;
+  a.name = newName;
+  if (a.role === 'vendor') {
+    const due = Number(document.getElementById('editAccDue').value || 0);
+    if (oldId !== newId && state.vendors[oldId]) delete state.vendors[oldId];
+    state.vendors[newId] = { name: newName, due };
+  }
+  saveState(); renderAll(); toast('Compte mis à jour.');
+}
+function loadEditProd() {
+  const p = state.products.find(x => x.id === document.getElementById('editProdSelect').value);
+  if (!p) return;
+  editProdBuyTouched = false;
+  document.getElementById('editProdName').value = p.name;
+  document.getElementById('editProdCat').value = p.cat;
+  document.getElementById('editProdPrice').value = p.price;
+  document.getElementById('editProdBuyPrice').value = p.buyPrice ?? Math.max(0, (p.price || 0) - (p.benefit || 0));
+  document.getElementById('editProdBenefit').value = p.benefit || 0;
+  document.getElementById('editProdStock').value = p.stock;
+}
+function saveEditProd() {
+  const p = state.products.find(x => x.id === document.getElementById('editProdSelect').value);
+  if (!p) return;
+  p.name = document.getElementById('editProdName').value.trim() || p.name;
+  p.cat = document.getElementById('editProdCat').value;
+  p.price = Number(document.getElementById('editProdPrice').value || 0);
+  p.buyPrice = Number(document.getElementById('editProdBuyPrice').value || 0);
+  p.benefit = Number(document.getElementById('editProdBenefit').value || 0);
+  p.stock = Number(document.getElementById('editProdStock').value || 0);
+  saveState(); renderAll(); toast('Produit modifié.');
+}
+function deleteEditProd() {
+  const pid = document.getElementById('editProdSelect').value;
+  state.products = state.products.filter(x => x.id !== pid);
+  saveState(); renderAll(); toast('Produit supprimé.');
+}
+
+function renderProducts() {
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = state.products.filter(p => p.cat === currentCat).map(p => `
+    <div class="prod-card">
+      <div class="prod-head"><div class="prod-name">${p.name}</div><div class="prod-stock">• ${p.stock} ${p.unit}</div></div>
+      <div class="prod-price">${fmt(p.price).replace(' ' + cur(), '')} ${cur()}/${p.unit}${isAdmin ? ` • Achat: ${fmt(p.buyPrice || 0)}` : ''}</div>
+      ${isAdmin ? `<div class="prod-benefit">Bénéfice : +${fmt(p.benefit || 0)}/${p.unit}</div>` : ''}
+      <div class="prod-controls">
+        <div class="qty-box">
+          <button class="qty-btn" onclick="changeStep('${p.id}', -1)">−</button>
+          <span class="qty-val">${p.qtyStep || 1}</span>
+          <button class="qty-btn" onclick="changeStep('${p.id}', 1)">+</button>
+        </div>
+        <button class="btn-go" onclick="openActionModal('ajout', '${p.id}')">Action</button>
+      </div>
+    </div>
+  `).join('');
+}
+function changeStep(pid, delta) {
+  const p = state.products.find(x => x.id === pid);
+  if (!p) return;
+  p.qtyStep = Math.max(1, (p.qtyStep || 1) + delta);
+  saveState(); renderProducts();
+}
+
+function syncTransferRecipients() {
+  const vSel = document.getElementById('actVendor');
+  const vToSel = document.getElementById('actVendorTo');
+  if (!vSel || !vToSel) return;
+  const senderId = vSel.value;
+  const prevTo = vToSel.value;
+  const entries = Object.entries(state.vendors).filter(([k]) => k !== senderId);
+  vToSel.innerHTML = entries.map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  if (prevTo && prevTo !== senderId && state.vendors[prevTo]) {
+    vToSel.value = prevTo;
+  }
+}
+
+function onActionProductChange() {
+  const type = document.getElementById('actType').value;
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  const lockVendorPricing = !isAdmin && (state.settings.vendorLockPricing !== false);
+  const unitPriceInput = document.getElementById('actUnitPrice');
+  const p = state.products.find(x => x.id === document.getElementById('actProduct').value);
+  if (p) {
+    if (type !== 'diminution') {
+      unitPriceInput.value = p.price;
+    }
+    const buyVal = p.buyPrice ?? Math.max(0, (p.price || 0) - (p.benefit || 0));
+    document.getElementById('actBuyPrice').value = buyVal;
+    const benVal = (p.benefit && p.benefit > 0) ? p.benefit : Math.max(0, (p.price || 0) - buyVal);
+    document.getElementById('actBenefit').value = benVal;
+    if (isAdmin) recalcModalBenefit();
+    else { const w = document.getElementById('marginWarning'); if (w) w.style.display = 'none'; }
+    unitPriceInput.readOnly = lockVendorPricing;
+    unitPriceInput.disabled = lockVendorPricing;
+  }
+  updateActionTotal();
+}
+
+function openActionModal(type, preselectPid) {
+  const isAdmin = currentUser.role === 'admin';
+  const lockVendorPricing = !isAdmin && (state.settings.vendorLockPricing !== false);
+  const opt = state.actionOptions.find(o => o.key === type);
+  if (!isAdmin && opt && !opt.vendorVisible) return toast('Option réservée à l’admin.');
+  if (opt && !opt.enabled) return toast('Option désactivée.');
+
+  modalBuyTouched = false;
+  if (type === 'credit_client') { openCreditClientModal(preselectPid); return; }
+    document.getElementById('actType').value = type;
+  document.getElementById('actionModalTitle').textContent = opt ? `${opt.emoji} ${opt.title}` : type;
+
+  const vSel = document.getElementById('actVendor');
+  const vEntries = Object.entries(state.vendors);
+  vSel.innerHTML = (isAdmin ? vEntries : vEntries.filter(([k]) => k === currentUser.id)).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  syncTransferRecipients();
+
+  const pSel = document.getElementById('actProduct');
+  pSel.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} — ${fmt(p.price)}${isAdmin ? ` • Bén: +${fmt(p.benefit || 0)}` : ''}</option>`).join('');
+  if (preselectPid && state.products.some(p => p.id === preselectPid)) {
+    pSel.value = preselectPid;
+  }
+
+  const isDirectMoney = (type === 'versement' || type === 'depense');
+  const isDiminution = (type === 'diminution');
+  document.getElementById('fVendorToRow').style.display = type === 'transfert' ? 'block' : 'none';
+  document.getElementById('fProdRow').style.display = isDirectMoney ? 'none' : 'block';
+  document.getElementById('fQtyPriceRow').style.display = isDirectMoney ? 'none' : 'grid';
+
+  const unitPriceInput = document.getElementById('actUnitPrice');
+  const buyPriceInput = document.getElementById('actBuyPrice');
+  const benefitInput = document.getElementById('actBenefit');
+
+  document.getElementById('fUnitPriceField').style.display = isDiminution ? 'none' : 'block';
+  document.getElementById('fQtyPriceRow').style.gridTemplateColumns = isDiminution ? '1fr' : '1fr 1fr';
+  unitPriceInput.readOnly = lockVendorPricing;
+  unitPriceInput.disabled = lockVendorPricing;
+
+  document.getElementById('fBuyBenefitRow').style.display = (isAdmin && !isDiminution && !isDirectMoney) ? 'grid' : 'none';
+  const _mw = document.getElementById('marginWarning'); if (_mw) _mw.style.display = 'none';
+  buyPriceInput.readOnly = lockVendorPricing;
+  buyPriceInput.disabled = lockVendorPricing;
+  benefitInput.readOnly = lockVendorPricing;
+  benefitInput.disabled = lockVendorPricing;
+
+  document.getElementById('fDirectAmtRow').style.display = isDirectMoney ? 'block' : 'none';
+  document.getElementById('fClientRow').style.display = (type === 'client' || type === 'commande') ? 'block' : 'none';
+  document.getElementById('fMotifRow').style.display = (type === 'perte' || type === 'depense') ? 'block' : 'none';
+  document.getElementById('actTotalRow').style.display = isAdmin ? 'flex' : 'none';
+
+  const p = state.products.find(x => x.id === pSel.value);
+  if (p) {
+    document.getElementById('actQty').value = p.qtyStep || 1;
+    unitPriceInput.value = p.price;
+    buyPriceInput.value = p.buyPrice ?? Math.max(0, (p.price || 0) - (p.benefit || 0));
+    benefitInput.value = p.benefit || 0;
+  }
+  document.getElementById('actDirectAmt').value = '';
+  document.getElementById('actMotif').value = '';
+  document.getElementById('actClient').value = '';
+
+  const needsApp = (!isAdmin && opt && opt.needsApproval);
+  document.getElementById('actSubmitBtn').textContent = needsApp ? 'Envoyer pour validation admin' : 'Enregistrer & Valider';
+  updateActionTotal();
+  document.getElementById('actionModalBg').classList.add('open');
+}
+
+
+let modalBuyTouched = false;
+let editProdBuyTouched = false;
+const newProdBuyTouched = { k: false, c: false, p: false };
+
+function onModalUnitPriceInput() {
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  if (!isAdmin) { updateActionTotal(); return; }
+  const price = Number(document.getElementById('actUnitPrice').value || 0);
+  const buyEl = document.getElementById('actBuyPrice');
+  const benEl = document.getElementById('actBenefit');
+  if (!modalBuyTouched) {
+    const prevBen = Number(benEl.value || 0);
+    const computedBuy = Math.max(0, price - prevBen);
+    buyEl.value = computedBuy;
+    benEl.value = Math.max(0, price - computedBuy);
+  } else {
+    const buy = Number(buyEl.value || 0);
+    benEl.value = Math.max(0, price - buy);
+  }
+  const warn = document.getElementById('marginWarning');
+  if (warn) {
+    const type = document.getElementById('actType').value;
+    const buy = Number(buyEl.value || 0);
+    warn.style.display = (type !== 'versement' && type !== 'depense' && type !== 'diminution' && price > 0 && buy >= price) ? 'block' : 'none';
+  }
+  updateActionTotal();
+}
+
+function onModalBuyPriceInput() {
+  modalBuyTouched = true;
+  recalcModalBenefit();
+  updateActionTotal();
+}
+
+function onEditProdUnitInput() {
+  const price = Number(document.getElementById('editProdPrice').value || 0);
+  const buyEl = document.getElementById('editProdBuyPrice');
+  const benEl = document.getElementById('editProdBenefit');
+  if (!editProdBuyTouched) {
+    const prevBen = Number(benEl.value || 0);
+    const computedBuy = Math.max(0, price - prevBen);
+    buyEl.value = computedBuy;
+    benEl.value = Math.max(0, price - computedBuy);
+  } else {
+    const buy = Number(buyEl.value || 0);
+    benEl.value = Math.max(0, price - buy);
+  }
+}
+
+function onEditProdBuyInput() {
+  editProdBuyTouched = true;
+  const price = Number(document.getElementById('editProdPrice').value || 0);
+  const buy = Number(document.getElementById('editProdBuyPrice').value || 0);
+  document.getElementById('editProdBenefit').value = Math.max(0, price - buy);
+}
+
+function toggleNewProdCategoryFields() {
+  const catEl = document.getElementById('newProdCat');
+  const pieceRow = document.getElementById('newProdPieceRow');
+  if (!catEl || !pieceRow) return;
+  const isPoulet = catEl.value === 'poulet';
+  pieceRow.style.display = isPoulet ? 'grid' : 'none';
+  if (!isPoulet) {
+    const pp = document.getElementById('newProdPP');
+    const bp = document.getElementById('newProdBuyP');
+    const benp = document.getElementById('newProdBenP');
+    if (pp) pp.value = '0';
+    if (bp) bp.value = '0';
+    if (benp) benp.value = '0';
+    recalcNewProdAll();
+  }
+}
+
+function recalcNewProdAll() {
+  const pairs = [
+    ['newProdPK', 'newProdBuyK', 'newProdBenK'],
+    ['newProdPC', 'newProdBuyC', 'newProdBenC'],
+    ['newProdPP', 'newProdBuyP', 'newProdBenP']
+  ];
+  let hasWarn = false;
+  for (const [pId, bId, benId] of pairs) {
+    const pEl = document.getElementById(pId);
+    const bEl = document.getElementById(bId);
+    const benEl = document.getElementById(benId);
+    if (!pEl || !bEl || !benEl) continue;
+    const price = Number(pEl.value || 0);
+    const buy = Number(bEl.value || 0);
+    const ben = price - buy;
+    benEl.value = ben;
+    if (price > 0 && buy >= price) hasWarn = true;
+  }
+  const cartonKgEl = document.getElementById('newProdCartonKg');
+  const benPerKgEl = document.getElementById('newProdBenPerKgC');
+  const buyC10El = document.getElementById('newProdBuyC10');
+  const buyPerKgEl = document.getElementById('newProdBuyPerKgC');
+  if (cartonKgEl) {
+    const kg = Math.max(1, Number(cartonKgEl.value || 20));
+    const buyC = Number(document.getElementById('newProdBuyC')?.value || 0);
+    const benC = Number(document.getElementById('newProdBenC')?.value || 0);
+    const buyPerKg = kg > 0 ? Math.round(buyC / kg) : 0;
+    const buyC10 = kg === 20 ? Math.round(buyC / 2) : (kg === 10 ? buyC : Math.round(buyPerKg * 10));
+    if (buyC10El) buyC10El.value = buyC10;
+    if (buyPerKgEl) buyPerKgEl.value = buyPerKg;
+    if (benPerKgEl) benPerKgEl.value = Math.round(benC / kg);
+  }
+  const warn = document.getElementById('newProdMarginWarn');
+  if (warn) warn.style.display = hasWarn ? 'block' : 'none';
+}
+
+function recalcModalBenefit() {
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  if (!isAdmin) return;
+  const price = Number(document.getElementById('actUnitPrice').value || 0);
+  const buy = Number(document.getElementById('actBuyPrice').value || 0);
+  const ben = Math.max(0, price - buy);
+  document.getElementById('actBenefit').value = ben;
+  const warn = document.getElementById('marginWarning');
+  if (warn) {
+    const type = document.getElementById('actType').value;
+    warn.style.display = (type !== 'versement' && type !== 'depense' && type !== 'diminution' && price > 0 && buy >= price) ? 'block' : 'none';
+  }
+}
+
+function updateActionTotal() {
+  const type = document.getElementById('actType').value;
+  let total = 0;
+  if (type === 'versement' || type === 'depense') {
+    total = Number(document.getElementById('actDirectAmt').value || 0);
+  } else if (type === 'diminution') {
+    total = 0;
+  } else {
+    const qty = Number(document.getElementById('actQty').value || 0);
+    const price = Number(document.getElementById('actUnitPrice').value || 0);
+    total = qty * price;
+  }
+  document.getElementById('actTotalLabel').textContent = fmt(total);
+}
+
+function submitAction(e) {
+  e.preventDefault();
+  const type = document.getElementById('actType').value;
+  const isAdmin = currentUser.role === 'admin';
+  const lockVendorPricing = !isAdmin && (state.settings.vendorLockPricing !== false);
+  const opt = state.actionOptions.find(o => o.key === type);
+  const vendorId = document.getElementById('actVendor').value;
+  const vendorToId = document.getElementById('actVendorTo').value;
+  const motif = document.getElementById('actMotif').value.trim();
+  const client = document.getElementById('actClient').value.trim();
+
+  if ((type === 'perte' || type === 'depense') && !motif) return toast('Le motif est obligatoire.');
+  if (type === 'transfert' && (!vendorToId || vendorId === vendorToId)) return toast('Choisissez un vendeur destinataire différent.');
+
+  let prodId = null, prodName = '', qty = 0, unitPrice = 0, buyPrice = 0, benefit = 0, total = 0;
+  if (type === 'versement' || type === 'depense') {
+    total = Number(document.getElementById('actDirectAmt').value || 0);
+    if (total <= 0) return toast('Montant invalide.');
+  } else if (type === 'diminution') {
+    prodId = document.getElementById('actProduct').value;
+    const p = state.products.find(x => x.id === prodId);
+    prodName = p ? p.name : '';
+    qty = Number(document.getElementById('actQty').value || 0);
+    if (qty <= 0) return toast('Quantité invalide.');
+    total = 0;
+  } else {
+    prodId = document.getElementById('actProduct').value;
+    const p = state.products.find(x => x.id === prodId);
+    prodName = p ? p.name : '';
+    qty = Number(document.getElementById('actQty').value || 0);
+    if (qty <= 0) return toast('Quantité invalide.');
+
+    if (lockVendorPricing && p) {
+      unitPrice = Number(p.price || 0);
+      buyPrice = Number(p.buyPrice ?? Math.max(0, (p.price || 0) - (p.benefit || 0)));
+      benefit = Number(p.benefit || 0);
+    } else {
+      unitPrice = Number(document.getElementById('actUnitPrice').value || 0);
+      buyPrice = Number(document.getElementById('actBuyPrice').value || 0);
+      benefit = Number(document.getElementById('actBenefit').value || 0);
+      if (isAdmin && p) {
+        p.price = unitPrice;
+        p.buyPrice = buyPrice;
+        p.benefit = benefit;
+      }
+    }
+    total = qty * unitPrice;
+    if (total <= 0) return toast('Montant invalide.');
+  }
+
+  const needsApproval = (!isAdmin && opt && opt.needsApproval);
+  const op = {
+    id: 'op_' + Date.now(), date: todayStr(), month: monthStr(), type, vendorId,
+    vendorToId: type === 'transfert' ? vendorToId : null, prodId, prodName, qty, unitPrice, buyPrice, benefit, total,
+    motif, client, createdBy: currentUser.name, status: needsApproval ? 'pending' : 'approved'
+  };
+  state.operations.unshift(op);
+  if (op.status === 'approved') applyOpEffect(op);
+  if (type === 'commande') state.orders.unshift({ id: op.id, date: op.date, month: op.month, client: client || 'Client', prodName, qty, total, status: op.status });
+  saveState(); closeModal('actionModalBg');
+  toast(op.status === 'approved' ? 'Opération enregistrée.' : 'Demande envoyée à l’admin.');
+  renderAll();
+}
+
+function openCreditClientModal(preselectPid) {
+  if (!currentUser) return;
+  const isAdmin = currentUser.role === 'admin';
+  const vSel = document.getElementById('ccVendor');
+  const vEntries = Object.entries(state.vendors);
+  vSel.innerHTML = (isAdmin ? vEntries : vEntries.filter(([k]) => k === currentUser.id))
+    .map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  const pSel = document.getElementById('ccProduct');
+  pSel.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} — ${fmt(p.price)}</option>`).join('');
+  if (preselectPid && state.products.some(p => p.id === preselectPid)) pSel.value = preselectPid;
+  const p = state.products.find(x => x.id === pSel.value);
+  document.getElementById('ccQty').value = p ? (p.qtyStep || 1) : 1;
+  document.getElementById('ccUnitPrice').value = p ? p.price : 0;
+  document.getElementById('ccPaidInit').value = 0;
+  document.getElementById('ccClientName').value = '';
+  document.getElementById('ccClientPhone').value = '';
+  document.getElementById('ccDueDate').value = '';
+  document.getElementById('ccNote').value = '';
+  document.getElementById('ccPayAmount').value = '';
+  document.getElementById('ccMode').value = 'new';
+  toggleCreditClientMode();
+  updateCreditClientTotal();
+  document.getElementById('creditClientModalBg').classList.add('open');
+}
+function toggleCreditClientMode() {
+  const mode = document.getElementById('ccMode').value;
+  const isNew = mode === 'new';
+  document.getElementById('ccNewFields').style.display = isNew ? 'block' : 'none';
+  document.getElementById('ccPayFields').style.display = isNew ? 'none' : 'block';
+  const opt = state.actionOptions.find(o => o.key === 'credit_client');
+  const needsApp = currentUser && currentUser.role !== 'admin' && opt && opt.needsApproval;
+  if (isNew) {
+    document.getElementById('ccSubmitBtn').textContent = needsApp ? 'Envoyer crédit pour validation admin' : 'Enregistrer le crédit client';
+  } else {
+    populateCreditPaySelect();
+    document.getElementById('ccSubmitBtn').textContent = needsApp ? 'Envoyer règlement pour validation admin' : 'Encaisser le règlement';
+  }
+}
+function populateCreditPaySelect() {
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  const openCredits = state.clientCredits.filter(c => c.status !== 'rejected' && (c.remaining || 0) > 0 && (isAdmin || c.vendorId === currentUser.id));
+  const sel = document.getElementById('ccSelectCredit');
+  if (!openCredits.length) { sel.innerHTML = '<option value="">Aucun crédit client en cours</option>'; document.getElementById('ccPayCurrentRem').textContent = fmt(0); return; }
+  sel.innerHTML = openCredits.map(c => `<option value="${c.id}">${c.clientName} — Reste: ${fmt(c.remaining)} (${state.vendors[c.vendorId]?.name || c.vendorId})</option>`).join('');
+  updateCreditPayPreview();
+}
+function updateCreditPayPreview() {
+  const c = state.clientCredits.find(x => x.id === document.getElementById('ccSelectCredit').value);
+  document.getElementById('ccPayCurrentRem').textContent = fmt(c ? c.remaining : 0);
+}
+function updateCreditClientTotal() {
+  const p = state.products.find(x => x.id === document.getElementById('ccProduct').value);
+  const unitEl = document.getElementById('ccUnitPrice');
+  if (p && (!unitEl.dataset.manual || unitEl.value === '')) unitEl.value = p.price;
+  const qty = Math.max(0, Number(document.getElementById('ccQty').value || 0));
+  const price = Math.max(0, Number(unitEl.value || 0));
+  const paid = Math.max(0, Number(document.getElementById('ccPaidInit').value || 0));
+  document.getElementById('ccRemainingLabel').textContent = fmt(Math.max(0, qty * price - paid));
+}
+function submitCreditClient(e) {
+  e.preventDefault();
+  const isAdmin = currentUser.role === 'admin';
+  const opt = state.actionOptions.find(o => o.key === 'credit_client');
+  const needsApproval = !isAdmin && opt && opt.needsApproval;
+  const mode = document.getElementById('ccMode').value;
+  const vendorId = document.getElementById('ccVendor').value;
+  const note = document.getElementById('ccNote').value.trim();
+  if (mode === 'new') {
+    const clientName = document.getElementById('ccClientName').value.trim();
+    const clientPhone = document.getElementById('ccClientPhone').value.trim();
+    const prodId = document.getElementById('ccProduct').value;
+    const p = state.products.find(x => x.id === prodId);
+    const qty = Number(document.getElementById('ccQty').value || 0);
+    const unitPrice = Number(document.getElementById('ccUnitPrice').value || 0);
+    const paidInit = Math.max(0, Number(document.getElementById('ccPaidInit').value || 0));
+    const dueDate = document.getElementById('ccDueDate').value || '';
+    if (!clientName) return toast('Entrez le nom du client.');
+    if (qty <= 0 || unitPrice <= 0) return toast('Quantité ou prix invalide.');
+    const total = qty * unitPrice;
+    const paid = Math.min(total, paidInit);
+    const remaining = Math.max(0, total - paid);
+    const creditId = 'cc_' + Date.now();
+    const credit = { id: creditId, date: todayStr(), month: monthStr(), dueDate, vendorId, clientName, clientPhone, prodId, prodName: p ? p.name : '', qty, unitPrice, total, paid, remaining, note, createdBy: currentUser.name, status: needsApproval ? 'pending' : 'approved' };
+    state.clientCredits.unshift(credit);
+    state.operations.unshift({ id: 'op_' + creditId, creditId, date: todayStr(), month: monthStr(), type: 'credit_client', creditAction: 'new', vendorId, prodId, prodName: credit.prodName, qty, unitPrice, total: remaining, paidInit: paid, client: clientName, motif: note, createdBy: currentUser.name, status: credit.status });
+    if (!needsApproval && p) p.stock = Math.max(0, p.stock - qty);
+    saveState(); closeModal('creditClientModalBg'); toast(needsApproval ? 'Crédit client envoyé pour validation.' : 'Crédit client enregistré.'); renderAll();
+  } else {
+    const creditId = document.getElementById('ccSelectCredit').value;
+    const c = state.clientCredits.find(x => x.id === creditId);
+    const payAmt = Number(document.getElementById('ccPayAmount').value || 0);
+    if (!c) return toast('Sélectionnez un crédit client.');
+    if (payAmt <= 0) return toast('Montant invalide.');
+    const applied = Math.min(c.remaining, payAmt);
+    state.operations.unshift({ id: 'op_pay_' + Date.now(), creditId: c.id, date: todayStr(), month: monthStr(), type: 'credit_client', creditAction: 'pay', vendorId: c.vendorId, prodName: c.prodName, qty: 0, unitPrice: 0, total: applied, client: c.clientName, motif: note || 'Règlement crédit client', createdBy: currentUser.name, status: needsApproval ? 'pending' : 'approved' });
+    if (!needsApproval) { c.paid = (c.paid || 0) + applied; c.remaining = Math.max(0, c.total - c.paid); const v = state.vendors[c.vendorId]; if (v) v.due += applied; }
+    saveState(); closeModal('creditClientModalBg'); toast(needsApproval ? 'Règlement envoyé pour validation.' : 'Règlement client encaissé.'); renderAll();
+  }
+}
+function settleCreditNow(creditId) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  const c = state.clientCredits.find(x => x.id === creditId);
+  if (!c || (c.remaining || 0) <= 0) return;
+  const amt = c.remaining;
+  c.paid = c.total; c.remaining = 0;
+  const v = state.vendors[c.vendorId]; if (v) v.due += amt;
+  state.operations.unshift({ id: 'op_pay_' + Date.now(), creditId: c.id, date: todayStr(), month: monthStr(), type: 'credit_client', creditAction: 'pay', vendorId: c.vendorId, prodName: c.prodName, qty: 0, unitPrice: 0, total: amt, client: c.clientName, motif: 'Solde complet crédit client', createdBy: currentUser.name, status: 'approved' });
+  saveState(); toast('Crédit client soldé.'); renderAll();
+}
+
+function applyOpEffect(op) {
+  const v = state.vendors[op.vendorId];
+  const p = op.prodId ? state.products.find(x => x.id === op.prodId) : null;
+  if (op.type === 'ajout') { if (v) v.due += op.total; if (p) p.stock += op.qty; }
+  else if (op.type === 'diminution') { if (p) p.stock = Math.max(0, p.stock - op.qty); }
+  else if (op.type === 'versement') { if (v) v.due = Math.max(0, v.due - op.total); }
+  else if (op.type === 'perte') { if (v) v.due = Math.max(0, v.due - op.total); if (p) p.stock = Math.max(0, p.stock - op.qty); }
+  else if (op.type === 'depense') { if (v) v.due = Math.max(0, v.due - op.total); }
+  else if (op.type === 'transfert') { const vTo = state.vendors[op.vendorToId]; if (v) v.due = Math.max(0, v.due - op.total); if (vTo) vTo.due += op.total; }
+  else if (op.type === 'client') { if (p) p.stock = Math.max(0, p.stock - op.qty); }
+  else if (op.type === 'commande') { if (v) v.due += op.total; const ord = state.orders.find(o => o.id === op.id); if (ord) ord.status = 'approved'; }
+  else if (op.type === 'credit_client') {
+    const c = state.clientCredits.find(x => x.id === op.creditId);
+    if (op.creditAction === 'new') { if (p) p.stock = Math.max(0, p.stock - op.qty); if (c) c.status = 'approved'; }
+    else if (op.creditAction === 'pay') { if (c) { c.paid = (c.paid || 0) + op.total; c.remaining = Math.max(0, c.total - c.paid); } if (v) v.due += op.total; }
+  }
+}
+function approveOp(id) {
+  const op = state.operations.find(o => o.id === id);
+  if (!op || op.status !== 'pending') return;
+  op.status = 'approved'; applyOpEffect(op); saveState(); toast('Demande validée.'); renderAll();
+}
+function rejectOp(id) {
+  const op = state.operations.find(o => o.id === id);
+  if (!op || op.status !== 'pending') return;
+  op.status = 'rejected'; const ord = state.orders.find(o => o.id === op.id); if (ord) ord.status = 'rejected';
+  saveState(); toast('Demande refusée.'); renderAll();
+}
+
+function undoOpEffect(op) {
+  const v = state.vendors[op.vendorId];
+  const p = op.prodId ? state.products.find(x => x.id === op.prodId) : null;
+  if (op.type === 'ajout') {
+    if (v) v.due = Math.max(0, v.due - op.total);
+    if (p) p.stock = Math.max(0, p.stock - op.qty);
+  } else if (op.type === 'diminution') {
+    if (p) p.stock += op.qty;
+  } else if (op.type === 'versement') {
+    if (v) v.due += op.total;
+  } else if (op.type === 'perte') {
+    if (v) v.due += op.total;
+    if (p) p.stock += op.qty;
+  } else if (op.type === 'depense') {
+    if (v) v.due += op.total;
+  } else if (op.type === 'transfert') {
+    const vTo = state.vendors[op.vendorToId];
+    if (v) v.due += op.total;
+    if (vTo) vTo.due = Math.max(0, vTo.due - op.total);
+  } else if (op.type === 'client') {
+    if (p) p.stock += op.qty;
+  } else if (op.type === 'commande') {
+    if (v) v.due = Math.max(0, v.due - op.total);
+  }
+}
+
+function cancelOrDeleteOp(id) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  const idx = state.operations.findIndex(o => o.id === id);
+  if (idx === -1) return;
+  const op = state.operations[idx];
+  const label = op.status === 'approved' ? 'annuler et supprimer cette opération validée (les stocks et soldes seront inversés)' : 'supprimer cette opération';
+  if (!confirm(`Confirmer : ${label} ?`)) return;
+  if (op.status === 'approved') {
+    undoOpEffect(op);
+  }
+  state.operations.splice(idx, 1);
+  state.orders = state.orders.filter(o => o.id !== id);
+  saveState();
+  toast(op.status === 'approved' ? 'Opération annulée et supprimée.' : 'Opération supprimée.');
+  renderAll();
+}
+
+function deleteSalary(id) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  if (!confirm('Supprimer cette dépense / salaire du mois ?')) return;
+  state.salaries = state.salaries.filter(s => s.id !== id);
+  saveState();
+  toast('Dépense / Salaire supprimé.');
+  renderAll();
+}
+
+function deleteOrder(id) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  const op = state.operations.find(o => o.id === id);
+  if (!confirm('Supprimer cette commande (et annuler son impact si elle était validée) ?')) return;
+  if (op && op.status === 'approved') {
+    undoOpEffect(op);
+  }
+  state.operations = state.operations.filter(o => o.id !== id);
+  state.orders = state.orders.filter(o => o.id !== id);
+  saveState();
+  toast('Commande supprimée.');
+  renderAll();
+}
+
+function openBilanModal() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  document.getElementById('bilanDate').value = todayStr();
+  document.getElementById('bilanMonth').value = monthStr();
+  renderBilanModal();
+  document.getElementById('bilanModalBg').classList.add('open');
+}
+
+function renderBilanModal() {
+  const day = document.getElementById('bilanDate').value || todayStr();
+  const mon = document.getElementById('bilanMonth').value || monthStr();
+
+  // Dépenses: opérations approuvées de type 'depense' + charges dans 'salaries'
+  const opExpDay = state.operations
+    .filter(o => o.status === 'approved' && o.type === 'depense' && o.date === day)
+    .reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const salExpDay = state.salaries
+    .filter(s => s.date === day)
+    .reduce((sum, s) => sum + Number(s.amount || 0), 0);
+  const expDay = opExpDay + salExpDay;
+
+  const opExpMonth = state.operations
+    .filter(o => o.status === 'approved' && o.type === 'depense' && (o.month === mon || (o.date && o.date.startsWith(mon))))
+    .reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const salExpMonth = state.salaries
+    .filter(s => (s.month === mon || (s.date && s.date.startsWith(mon))))
+    .reduce((sum, s) => sum + Number(s.amount || 0), 0);
+  const expMonth = opExpMonth + salExpMonth;
+
+  // Bénéfices: opérations approuvées de type 'ajout' ou 'commande' (benefit unitaire * qty)
+  const benDay = state.operations
+    .filter(o => o.status === 'approved' && (o.type === 'ajout' || o.type === 'commande') && o.date === day)
+    .reduce((sum, o) => sum + (Number(o.benefit || 0) * Math.max(1, Number(o.qty || 1))), 0);
+
+  const benMonth = state.operations
+    .filter(o => o.status === 'approved' && (o.type === 'ajout' || o.type === 'commande') && (o.month === mon || (o.date && o.date.startsWith(mon))))
+    .reduce((sum, o) => sum + (Number(o.benefit || 0) * Math.max(1, Number(o.qty || 1))), 0);
+
+  const netDay = benDay - expDay;
+  const netMonth = benMonth - expMonth;
+
+  document.getElementById('bilanExpDay').textContent = fmt(expDay);
+  document.getElementById('bilanExpDaySub').textContent = `Vendeurs: ${fmt(opExpDay)} • Charges: ${fmt(salExpDay)}`;
+  document.getElementById('bilanExpMonth').textContent = fmt(expMonth);
+  document.getElementById('bilanExpMonthSub').textContent = `Vendeurs: ${fmt(opExpMonth)} • Charges: ${fmt(salExpMonth)}`;
+
+  document.getElementById('bilanBenDay').textContent = fmt(benDay);
+  document.getElementById('bilanBenMonth').textContent = fmt(benMonth);
+
+  const ndEl = document.getElementById('bilanNetDay');
+  ndEl.textContent = (netDay >= 0 ? '+' : '') + fmt(netDay);
+  ndEl.style.color = netDay >= 0 ? '#15803d' : '#b91c1c';
+
+  const nmEl = document.getElementById('bilanNetMonth');
+  nmEl.textContent = (netMonth >= 0 ? '+' : '') + fmt(netMonth);
+  nmEl.style.color = netMonth >= 0 ? '#15803d' : '#b91c1c';
+
+  document.getElementById('bilanDetails').innerHTML =
+    `<b>Détail du calcul :</b><br>` +
+    `• <b>Dépenses</b> = Opérations <i>Dépense</i> validées + lignes <i>Salaires &amp; Dépenses du mois</i>.<br>` +
+    `• <b>Bénéfices</b> = Somme de <i>(bénéfice unitaire × quantité)</i> sur les opérations <i>Ajout de stock</i> et <i>Commandes</i> validées.`;
+}
+
+function openSalariesModal() {
+  if (currentUser.role !== 'admin') return;
+  document.getElementById('salMonth').value = monthStr();
+  document.getElementById('salaryModalBg').classList.add('open');
+}
+function submitSalary(e) {
+  e.preventDefault();
+  state.salaries.unshift({ id: 'sal_' + Date.now(), type: document.getElementById('salType').value, month: document.getElementById('salMonth').value, amount: Number(document.getElementById('salAmount').value || 0), motif: document.getElementById('salMotif').value.trim(), date: todayStr() });
+  saveState(); closeModal('salaryModalBg'); toast('Dépense / Salaire enregistré.'); renderAll();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderRequests() {
+  const isAdmin = currentUser.role === 'admin';
+  const list = state.operations.filter(o => o.status === 'pending' && (isAdmin || o.vendorId === currentUser.id));
+  document.getElementById('requestsList').innerHTML = list.map(o => `
+    <div class="list-item">
+      <div>
+        <div class="li-title">${o.type.toUpperCase()} — ${state.vendors[o.vendorId]?.name || o.vendorId} ${o.vendorToId ? '→ ' + state.vendors[o.vendorToId]?.name : ''}</div>
+        <div class="li-sub">${o.date} ${o.prodName ? '• ' + o.prodName + ' x' + o.qty : ''} ${isAdmin && o.benefit ? '• Bén: +' + fmt(o.benefit) : ''} ${o.motif ? '• Motif: ' + o.motif : ''}</div>
+        <span class="badge b-pending">En attente validation admin</span>
+      </div>
+      <div style="text-align:right;">
+        ${isAdmin ? `<div class="li-amt">${fmt(o.total)}</div>` : ''}
+        ${isAdmin ? `<div style="margin-top:6px;"><button class="btn-sm btn-ok" onclick="approveOp('${o.id}')">Valider</button><button class="btn-sm btn-no" onclick="rejectOp('${o.id}')">Refuser</button></div>` : ''}
+      </div>
+    </div>
+  `).join('') || '<div style="font-size:13px;color:#64748b;">Aucune demande en attente.</div>';
+}
+
+function renderReports() {
+  const isAdmin = currentUser.role === 'admin';
+  if (isAdmin) {
+    document.getElementById('vendorBalancesList').innerHTML = Object.values(state.vendors).map(v => `<div class="list-item"><div class="li-title">${v.name}</div><div class="li-amt">${fmt(v.due)}</div></div>`).join('');
+    document.getElementById('salariesList').innerHTML = state.salaries.map(s => `
+      <div class="list-item">
+        <div><div class="li-title">${s.type} • ${s.motif}</div><div class="li-sub">Mois: ${s.month} • ${s.date}</div></div>
+        <div style="text-align:right;">
+          <div class="li-amt">${fmt(s.amount)}</div>
+          <div style="margin-top:4px;"><button class="btn-sm btn-no" onclick="deleteSalary('${s.id}')">Supprimer</button></div>
+        </div>
+      </div>
+    `).join('') || '<div style="font-size:13px;color:#64748b;">Aucun salaire ou dépense enregistré.</div>';
+  }
+  const byMonth = {};
+  state.orders.forEach(o => { byMonth[o.month] = (byMonth[o.month] || 0) + o.total; });
+  document.getElementById('ordersSummary').innerHTML = Object.entries(byMonth).map(([m, t]) => `<div style="font-size:13px;font-weight:700;margin-bottom:4px;">📅 Total ${m} : ${isAdmin ? fmt(t) : '—'}</div>`).join('') || '<div style="font-size:13px;color:#64748b;">Aucune commande enregistrée.</div>';
+  document.getElementById('ordersList').innerHTML = state.orders.slice(0, 15).map(o => `
+    <div class="list-item">
+      <div><div class="li-title">${o.client} • ${o.prodName} x${o.qty}</div><div class="li-sub">${o.date}</div></div>
+      <div style="text-align:right;">
+        ${isAdmin ? `<div class="li-amt">${fmt(o.total)}</div>` : ''}
+        ${isAdmin ? `<div style="margin-top:4px;"><button class="btn-sm btn-no" onclick="deleteOrder('${o.id}')">Supprimer</button></div>` : ''}
+      </div>
+    </div>
+  `).join('');
+  const credits = state.clientCredits.filter(c => isAdmin || c.vendorId === currentUser.id);
+  const totalRem = credits.filter(c => c.status !== 'rejected').reduce((s, c) => s + Number(c.remaining || 0), 0);
+  const homeBadge = document.getElementById('homeCreditBadge'); if (homeBadge) homeBadge.textContent = fmt(totalRem);
+  const sumEl = document.getElementById('clientCreditsSummary'); if (sumEl) sumEl.innerHTML = `<div style="font-size:13px;font-weight:800;color:#312e81;">Total restant à encaisser : ${fmt(totalRem)}</div>`;
+  const ccListEl = document.getElementById('clientCreditsList');
+  if (ccListEl) {
+    ccListEl.innerHTML = credits.map(c => `<div class="list-item"><div><div class="li-title">${c.clientName} ${c.clientPhone ? '• ' + c.clientPhone : ''}</div><div class="li-sub">${c.date} • ${state.vendors[c.vendorId]?.name || c.vendorId} • ${c.prodName ? c.prodName + ' x' + c.qty : ''} • Total: ${fmt(c.total)} • Payé: ${fmt(c.paid || 0)}</div><span class="badge ${(c.remaining||0)===0?'b-ok':c.status==='pending'?'b-pending':'b-no'}">${c.status==='pending'?'En attente':((c.remaining||0)===0?'Soldé':'En cours')}</span></div><div style="text-align:right;"><div class="li-amt">Reste: ${fmt(c.remaining || 0)}</div>${isAdmin && (c.remaining||0) > 0 && c.status !== 'pending' ? `<div style="margin-top:4px;"><button class="btn-sm btn-ok" onclick="settleCreditNow('${c.id}')">Solder</button></div>` : ''}</div></div>`).join('') || '<div style="font-size:13px;color:#64748b;">Aucun crédit client enregistré.</div>';
+  }
+  const hist = state.operations.filter(o => isAdmin || o.vendorId === currentUser.id).slice(0, 25);
+  document.getElementById('historyList').innerHTML = hist.map(o => `
+    <div class="list-item">
+      <div><div class="li-title">${o.type.toUpperCase()} — ${state.vendors[o.vendorId]?.name || o.vendorId}</div><div class="li-sub">${o.date} ${o.prodName ? '• ' + o.prodName + ' x' + o.qty : ''} ${isAdmin && o.benefit ? '• Bén: +' + fmt(o.benefit) : ''} ${o.motif ? '• Motif: ' + o.motif : ''}</div><span class="badge ${o.status==='approved'?'b-ok':o.status==='rejected'?'b-no':'b-pending'}">${o.status==='approved'?'Validé':o.status==='rejected'?'Refusé':'En attente'}</span></div>
+      <div style="text-align:right;">
+        ${isAdmin ? `<div class="li-amt">${fmt(o.total)}</div>` : ''}
+        ${isAdmin ? `<div style="margin-top:4px;"><button class="btn-sm btn-no" onclick="cancelOrDeleteOp('${o.id}')">${o.status==='approved'?'Annuler':'Supprimer'}</button></div>` : ''}
+      </div>
+    </div>
+  `).join('') || '<div style="font-size:13px;color:#64748b;">Aucune opération enregistrée.</div>';
+}
+
+function addCustomProduct() {
+  const cat = document.getElementById('newProdCat').value;
+  const name = document.getElementById('newProdName').value.trim();
+  const pk = Number(document.getElementById('newProdPK').value || 0);
+  const buyK = Number(document.getElementById('newProdBuyK').value || 0);
+  const pc = Number(document.getElementById('newProdPC').value || 0);
+  const buyC = Number(document.getElementById('newProdBuyC').value || 0);
+  const isPoulet = cat === 'poulet';
+  const pp = isPoulet ? Number(document.getElementById('newProdPP').value || 0) : 0;
+  const buyP = isPoulet ? Number(document.getElementById('newProdBuyP').value || 0) : 0;
+  if (!name) return toast('Entrez un nom de produit.');
+  if (pk <= 0 && pc <= 0 && pp <= 0) return toast('Entrez au moins un prix (Kilo, Carton ou Pièce).');
+  const benK = pk - buyK;
+  const benC = pc - buyC;
+  const benP = pp - buyP;
+  if (pk > 0) state.products.push({ id: 'p_' + Date.now() + 'k', cat, name: name + ' (Kilo)', unit: 'kg', price: pk, buyPrice: buyK, benefit: benK, stock: 0, qtyStep: 1 });
+  const selectedKg = Number(document.getElementById('newProdCartonKg')?.value || 10);
+  const cartonMode = document.getElementById('newProdCartonMode')?.value || 'both';
+  if (pc > 0) {
+    const weights = cartonMode === 'both' ? [10, 20] : [selectedKg];
+    const buyPerKgBase = Math.round(buyC / selectedKg);
+    const buyC10Base = selectedKg === 20 ? Math.round(buyC / 2) : (selectedKg === 10 ? buyC : Math.round(buyPerKgBase * 10));
+    weights.forEach((kg, idx) => {
+      const scaledBuy = (cartonMode === 'both' && kg === 10 && selectedKg === 20) ? buyC10Base : (cartonMode === 'both' && kg === 20 && selectedKg === 10 ? buyC * 2 : buyC);
+      const scaledPrice = (cartonMode === 'both' && kg === 10 && selectedKg === 20) ? Math.round(pc / 2) : (cartonMode === 'both' && kg === 20 && selectedKg === 10 ? pc * 2 : pc);
+      const scaledBen = scaledPrice - scaledBuy;
+      const benPerKg = Math.round(scaledBen / kg);
+      state.products.push({
+        id: 'p_' + Date.now() + 'c' + kg + '_' + idx,
+        cat,
+        name: `${name} (Carton ${kg} kg)`,
+        unit: 'ct',
+        cartonKg: kg,
+        buyPricePerKg: Math.round(scaledBuy / kg),
+        carton10BuyPrice: kg === 10 ? scaledBuy : Math.round(scaledBuy / (kg / 10)),
+        benefitPerKg: benPerKg,
+        price: scaledPrice,
+        buyPrice: scaledBuy,
+        benefit: scaledBen,
+        stock: 0,
+        qtyStep: 1
+      });
+    });
+  }
+  if (pp > 0) state.products.push({ id: 'p_' + Date.now() + 'p', cat, name: name + ' (Pièce)', unit: 'pc', price: pp, buyPrice: buyP, benefit: benP, stock: 0, qtyStep: 1 });
+  saveState();
+  document.getElementById('newProdName').value = '';
+  document.getElementById('newProdPK').value = '0';
+  document.getElementById('newProdBuyK').value = '0';
+  document.getElementById('newProdBenK').value = '0';
+  document.getElementById('newProdPC').value = '0';
+  document.getElementById('newProdBuyC').value = '0';
+  document.getElementById('newProdBenC').value = '0';
+  if (document.getElementById('newProdBuyC10')) document.getElementById('newProdBuyC10').value = '0';
+  if (document.getElementById('newProdBuyPerKgC')) document.getElementById('newProdBuyPerKgC').value = '0';
+  if (document.getElementById('newProdBenPerKgC')) document.getElementById('newProdBenPerKgC').value = '0';
+  document.getElementById('newProdPP').value = '0';
+  document.getElementById('newProdBuyP').value = '0';
+  document.getElementById('newProdBenP').value = '0';
+  const warn = document.getElementById('newProdMarginWarn');
+  if (warn) warn.style.display = 'none';
+  toast('Produit ajouté.');
+  renderAll();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'maareyah-agro-backup-' + todayStr() + '.json'; a.click();
+}
+function importJSON(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const prevCfg = state.firebaseCfg;
+      const prevRoom = state.firebaseRoom;
+      state = normalizeState(JSON.parse(r.result));
+      if (!state.firebaseCfg && prevCfg) state.firebaseCfg = prevCfg;
+      if (!state.firebaseRoom && prevRoom) state.firebaseRoom = prevRoom;
+      saveState(); renderAll(); toast('Sauvegarde restaurée.');
+    } catch (err) { toast('Fichier JSON invalide.'); }
+  };
+  r.readAsText(file);
+}
+
+if (state.firebaseCfg && state.firebaseCfg.trim()) {
+  startCloudSync(false);
+}
+</script>
+</body>
+</html>
