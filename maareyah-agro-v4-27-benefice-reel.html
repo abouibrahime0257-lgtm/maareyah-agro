@@ -665,7 +665,7 @@ const DEFAULT_STATE = {
   actionOptions: [
     { key: 'ajout', title: 'Ajout de stock', sub: '+ bénéfices', emoji: '🟢', bg: '#f0fdf4', bd: '#22c55e', vendorVisible: true, needsApproval: true, enabled: true },
     { key: 'diminution', title: 'Diminution', sub: 'Sans baisse solde', emoji: '🟠', bg: '#fff7ed', bd: '#fb923c', vendorVisible: true, needsApproval: true, enabled: true },
-    { key: 'versement', title: 'Versements', sub: 'Encaisser', emoji: '🔵', bg: '#eff6ff', bd: '#3b82f6', vendorVisible: false, needsApproval: true, enabled: true },
+    { key: 'versement', title: 'Versements', sub: 'Encaisser', emoji: '🔵', bg: '#eff6ff', bd: '#3b82f6', vendorVisible: true, needsApproval: true, enabled: true },
     { key: 'transfert', title: 'Transfert', sub: 'Entre vendeurs', emoji: '🔄', bg: '#f5f3ff', bd: '#a78bfa', vendorVisible: true, needsApproval: true, enabled: true },
     { key: 'perte', title: 'Pertes', sub: 'Avec motif', emoji: '🔴', bg: '#fef2f2', bd: '#f87171', vendorVisible: true, needsApproval: true, enabled: true },
     { key: 'depense', title: 'Dépenses', sub: 'Motif & Validation', emoji: '🟡', bg: '#fefce8', bd: '#facc15', vendorVisible: true, needsApproval: true, enabled: true },
@@ -1790,9 +1790,7 @@ function applyOpEffect(op) {
     adjustGlobalStock(op.prodId, -qty);
     adjustVendorStock(op.vendorId, op.prodId, -qty);
   } else if (op.type === 'depense') {
-    if (op.createdByRole === 'vendor') {
-      if (v) v.due = Math.max(0, Number(v.due || 0) - total);
-    }
+    if (v) v.due = Math.max(0, Number(v.due || 0) - total);
   } else if (op.type === 'transfert') {
     const vTo = state.vendors[op.vendorToId];
     if (v) v.due = Math.max(0, Number(v.due || 0) - total);
@@ -1850,7 +1848,7 @@ function undoOpEffect(op) {
     if (v) v.due = Number(v.due || 0) + total;
     adjustGlobalStock(op.prodId, qty);
     adjustVendorStock(op.vendorId, op.prodId, qty);
-  } else if (op.type === 'depense' && op.createdByRole === 'vendor') {
+  } else if (op.type === 'depense') {
     if (v) v.due = Number(v.due || 0) + total;
   } else if (op.type === 'transfert') {
     const vTo = state.vendors[op.vendorToId];
@@ -2145,3 +2143,4 @@ if (state.firebaseCfg && state.firebaseCfg.trim()) {
 </script>
 </body>
 </html>
+```[cite: 1]
