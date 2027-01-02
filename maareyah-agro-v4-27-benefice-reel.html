@@ -506,6 +506,13 @@
       <input type="hidden" id="actType">
       <div class="field" id="fVendorRow"><label>Vendeur concerné</label><select id="actVendor" onchange="syncTransferRecipients()"></select></div>
       <div class="field" id="fVendorToRow" style="display:none;"><label>Vendeur destinataire</label><select id="actVendorTo"></select></div>
+      <div class="field" id="fRembModeRow" style="display:none;">
+        <label>Type de remboursement</label>
+        <select id="actRembMode" onchange="toggleRembMode()">
+          <option value="produit">↩️ Retour / Remboursement produit (remet en stock)</option>
+          <option value="especes">💵 Remboursement espèces / avoir (baisse solde)</option>
+        </select>
+      </div>
       <div class="field" id="fProdRow"><label>Produit &amp; Format</label><select id="actProduct" onchange="onActionProductChange()"></select></div>
       <div class="row2" id="fQtyPriceRow">
         <div class="field"><label>Quantité</label><input type="number" id="actQty" min="1" value="1" oninput="updateActionTotal()"></div>
@@ -671,7 +678,8 @@ const DEFAULT_STATE = {
     { key: 'depense', title: 'Dépenses', sub: 'Motif & Validation', emoji: '🟡', bg: '#fefce8', bd: '#facc15', vendorVisible: true, needsApproval: true, enabled: true },
     { key: 'client', title: 'Envoi client', sub: 'Sortie directe', emoji: '🚚', bg: '#f0fdfa', bd: '#2dd4bf', vendorVisible: true, needsApproval: true, enabled: true },
     { key: 'commande', title: 'Commandes', sub: 'Jour & Mois', emoji: '📦', bg: '#fff1f2', bd: '#fda4af', vendorVisible: true, needsApproval: true, enabled: true },
-    { key: 'credit_client', title: 'Crédit client', sub: 'Suivi & Encaissement', emoji: '💳', bg: '#eef2ff', bd: '#6366f1', vendorVisible: true, needsApproval: true, enabled: true }
+    { key: 'credit_client', title: 'Crédit client', sub: 'Suivi & Encaissement', emoji: '💳', bg: '#eef2ff', bd: '#6366f1', vendorVisible: true, needsApproval: true, enabled: true },
+    { key: 'remboursement', title: 'Remboursement', sub: 'Retour / Avoir vendeur', emoji: '↩️', bg: '#ecfeff', bd: '#06b6d4', vendorVisible: true, needsApproval: true, enabled: true }
   ],
   products: [
     { id: 'bologi_k', cat: 'poisson', name: 'Bologui (Kilo)', unit: 'kg', price: 35000, buyPrice: 23000, benefit: 12000, stock: 0, qtyStep: 1 },
@@ -725,7 +733,12 @@ function normalizeState(p) {
   if (!p.settings) p.settings = JSON.parse(JSON.stringify(DEFAULT_STATE.settings));
   if (typeof p.settings.vendorLockPricing !== 'boolean') p.settings.vendorLockPricing = true;
   if (!p.accounts || !p.accounts.length) p.accounts = JSON.parse(JSON.stringify(DEFAULT_STATE.accounts));
-  if (!p.actionOptions || !p.actionOptions.length) p.actionOptions = JSON.parse(JSON.stringify(DEFAULT_STATE.actionOptions));
+  if (!p.actionOptions || !p.actionOptions.length) {
+    p.actionOptions = JSON.parse(JSON.stringify(DEFAULT_STATE.actionOptions));
+  } else if (!p.actionOptions.some(o => o.key === 'remboursement')) {
+    const defRemb = DEFAULT_STATE.actionOptions.find(o => o.key === 'remboursement');
+    if (defRemb) p.actionOptions.push(JSON.parse(JSON.stringify(defRemb)));
+  }
   if (!p.products) p.products = JSON.parse(JSON.stringify(DEFAULT_STATE.products));
   p.products = p.products.map(prod => ({
     ...prod,
@@ -1044,17 +1057,7 @@ function renderAll() {
   document.getElementById('navPendingCount').textContent = pending.length;
   document.getElementById('pendingDot').style.display = pending.length ? 'block' : 'none';
 
-  const ag = document.getElementById('actionsGrid');
-  const visibleOpts = state.actionOptions.filter(o => o.enabled && (isAdmin || o.vendorVisible));
-  ag.innerHTML = visibleOpts.map(o => `
-    <button class="action-btn" style="background:${o.bg}; border-color:${o.bd};" onclick="openActionModal('${o.key}')">
-      <div class="action-ico">${o.emoji}</div>
-      <div>
-        <div class="action-title">${o.title}</div>
-        <div class="action-sub">${o.sub}</div>
-      </div>
-    </button>
-  `).join('');
+  renderActionsGridOnly();
 
   if (isAdmin) {
     const totalDue = Object.values(state.vendors).reduce((sum, v) => sum + Number(v.due || 0), 0);
@@ -1096,7 +1099,7 @@ function renderAll() {
     document.getElementById('vendorTotalDue').textContent = fmt(v.due);
     const today = todayStr();
     const vAdded = state.operations.filter(o => o.vendorId === currentUser.id && o.date === today && o.status === 'approved' && o.type === 'ajout').reduce((sum, o) => sum + Number(o.total || 0), 0);
-    const vPaid = state.operations.filter(o => o.vendorId === currentUser.id && o.date === today && o.status === 'approved' && o.type === 'versement').reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const vPaid = state.operations.filter(o => o.vendorId === currentUser.id && o.date === today && o.status === 'approved' && (o.type === 'versement' || o.type === 'remboursement')).reduce((sum, o) => sum + Number(o.total || 0), 0);
     document.getElementById('vnAdded').textContent = fmt(vAdded);
     document.getElementById('vnPaid').textContent = fmt(vPaid);
     document.getElementById('vnDue').textContent = fmt(v.due);
@@ -1288,6 +1291,27 @@ function syncTransferRecipients() {
   if (prevTo && prevTo !== senderId && state.vendors[prevTo]) vToSel.value = prevTo;
 }
 
+function toggleRembMode() {
+  const type = document.getElementById('actType').value;
+  if (type !== 'remboursement') return;
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  const lockVendorPricing = !isAdmin && (state.settings.vendorLockPricing !== false);
+  const mode = document.getElementById('actRembMode').value;
+  const isProduct = mode === 'produit';
+
+  document.getElementById('fProdRow').style.display = isProduct ? 'block' : 'none';
+  document.getElementById('fQtyPriceRow').style.display = isProduct ? 'grid' : 'none';
+  document.getElementById('fUnitPriceField').style.display = isProduct ? 'block' : 'none';
+  document.getElementById('fQtyPriceRow').style.gridTemplateColumns = '1fr 1fr';
+  document.getElementById('fBuyBenefitRow').style.display = (isAdmin && isProduct) ? 'grid' : 'none';
+  document.getElementById('fDirectAmtRow').style.display = isProduct ? 'none' : 'block';
+
+  const unitPriceInput = document.getElementById('actUnitPrice');
+  unitPriceInput.readOnly = lockVendorPricing;
+  unitPriceInput.disabled = lockVendorPricing;
+  updateActionTotal();
+}
+
 function onActionProductChange() {
   const type = document.getElementById('actType').value;
   const isAdmin = currentUser && currentUser.role === 'admin';
@@ -1328,8 +1352,13 @@ function openActionModal(type, preselectPid) {
   pSel.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} — ${fmt(p.price)}${isAdmin ? ` • Bén: +${fmt(p.benefit || 0)}` : ''}</option>`).join('');
   if (preselectPid && state.products.some(p => p.id === preselectPid)) pSel.value = preselectPid;
 
+  const isRemb = (type === 'remboursement');
   const isDirectMoney = (type === 'versement' || type === 'depense');
   const isDiminution = (type === 'diminution');
+
+  document.getElementById('fRembModeRow').style.display = isRemb ? 'block' : 'none';
+  if (isRemb) document.getElementById('actRembMode').value = 'produit';
+
   document.getElementById('fVendorToRow').style.display = type === 'transfert' ? 'block' : 'none';
   document.getElementById('fProdRow').style.display = isDirectMoney ? 'none' : 'block';
   document.getElementById('fQtyPriceRow').style.display = isDirectMoney ? 'none' : 'grid';
@@ -1351,8 +1380,8 @@ function openActionModal(type, preselectPid) {
   benefitInput.disabled = lockVendorPricing;
 
   document.getElementById('fDirectAmtRow').style.display = isDirectMoney ? 'block' : 'none';
-  document.getElementById('fClientRow').style.display = (type === 'client' || type === 'commande') ? 'block' : 'none';
-  document.getElementById('fMotifRow').style.display = (type === 'perte' || type === 'depense') ? 'block' : 'none';
+  document.getElementById('fClientRow').style.display = (type === 'client' || type === 'commande' || isRemb) ? 'block' : 'none';
+  document.getElementById('fMotifRow').style.display = (type === 'perte' || type === 'depense' || isRemb) ? 'block' : 'none';
   document.getElementById('actTotalRow').style.display = isAdmin ? 'flex' : 'none';
 
   const p = state.products.find(x => x.id === pSel.value);
@@ -1368,6 +1397,7 @@ function openActionModal(type, preselectPid) {
 
   const needsApp = (!isAdmin && opt && opt.needsApproval);
   document.getElementById('actSubmitBtn').textContent = needsApp ? 'Envoyer pour validation admin' : 'Enregistrer & Valider';
+  if (isRemb) toggleRembMode();
   updateActionTotal();
   document.getElementById('actionModalBg').classList.add('open');
 }
@@ -1455,15 +1485,24 @@ function recalcModalBenefit() {
   const warn = document.getElementById('marginWarning');
   if (warn) {
     const type = document.getElementById('actType').value;
-    warn.style.display = (type !== 'versement' && type !== 'depense' && type !== 'diminution' && price > 0 && buy >= price) ? 'block' : 'none';
+    warn.style.display = (type !== 'versement' && type !== 'depense' && type !== 'diminution' && type !== 'remboursement' && price > 0 && buy >= price) ? 'block' : 'none';
   }
 }
 function updateActionTotal() {
   const type = document.getElementById('actType').value;
   let total = 0;
-  if (type === 'versement' || type === 'depense') total = Number(document.getElementById('actDirectAmt').value || 0);
-  else if (type === 'diminution') total = 0;
-  else total = Number(document.getElementById('actQty').value || 0) * Number(document.getElementById('actUnitPrice').value || 0);
+  if (type === 'versement' || type === 'depense') {
+    total = Number(document.getElementById('actDirectAmt').value || 0);
+  } else if (type === 'remboursement') {
+    const mode = document.getElementById('actRembMode').value;
+    total = mode === 'especes'
+      ? Number(document.getElementById('actDirectAmt').value || 0)
+      : Number(document.getElementById('actQty').value || 0) * Number(document.getElementById('actUnitPrice').value || 0);
+  } else if (type === 'diminution') {
+    total = 0;
+  } else {
+    total = Number(document.getElementById('actQty').value || 0) * Number(document.getElementById('actUnitPrice').value || 0);
+  }
   document.getElementById('actTotalLabel').textContent = fmt(total);
 }
 
@@ -1477,12 +1516,13 @@ function submitAction(e) {
   const vendorToId = document.getElementById('actVendorTo').value;
   const motif = document.getElementById('actMotif').value.trim();
   const client = document.getElementById('actClient').value.trim();
+  const refundMode = type === 'remboursement' ? document.getElementById('actRembMode').value : null;
 
-  if ((type === 'perte' || type === 'depense') && !motif) return toast('Le motif est obligatoire.');
+  if ((type === 'perte' || type === 'depense' || type === 'remboursement') && !motif) return toast('Le motif est obligatoire.');
   if (type === 'transfert' && (!vendorToId || vendorId === vendorToId)) return toast('Choisissez un vendeur destinataire différent.');
 
   let prodId = null, prodName = '', qty = 0, unitPrice = 0, buyPrice = 0, benefit = 0, total = 0;
-  if (type === 'versement' || type === 'depense') {
+  if (type === 'versement' || type === 'depense' || (type === 'remboursement' && refundMode === 'especes')) {
     total = Number(document.getElementById('actDirectAmt').value || 0);
     if (total <= 0) return toast('Montant invalide.');
   } else if (type === 'diminution') {
@@ -1507,7 +1547,7 @@ function submitAction(e) {
       unitPrice = Number(document.getElementById('actUnitPrice').value || 0);
       buyPrice = Number(document.getElementById('actBuyPrice').value || 0);
       benefit = Number(document.getElementById('actBenefit').value || 0);
-      if (isAdmin && p) { p.price = unitPrice; p.buyPrice = buyPrice; p.benefit = benefit; }
+      if (isAdmin && p && type !== 'remboursement') { p.price = unitPrice; p.buyPrice = buyPrice; p.benefit = benefit; }
     }
     total = qty * unitPrice;
     if (total <= 0) return toast('Montant invalide.');
@@ -1519,6 +1559,7 @@ function submitAction(e) {
     date: todayStr(),
     month: monthStr(),
     type,
+    refundMode,
     vendorId,
     vendorToId: type === 'transfert' ? vendorToId : null,
     prodId,
@@ -1785,6 +1826,12 @@ function applyOpEffect(op) {
     adjustVendorStock(op.vendorId, op.prodId, -qty);
   } else if (op.type === 'versement') {
     if (v) v.due = Math.max(0, Number(v.due || 0) - total);
+  } else if (op.type === 'remboursement') {
+    if (v) v.due = Math.max(0, Number(v.due || 0) - total);
+    if (op.refundMode !== 'especes' && op.prodId && qty > 0) {
+      adjustGlobalStock(op.prodId, qty);
+      adjustVendorStock(op.vendorId, op.prodId, qty);
+    }
   } else if (op.type === 'perte') {
     if (v) v.due = Math.max(0, Number(v.due || 0) - total);
     adjustGlobalStock(op.prodId, -qty);
@@ -1809,14 +1856,12 @@ function applyOpEffect(op) {
   } else if (op.type === 'credit_client') {
     const c = state.clientCredits.find(x => x.id === op.creditId);
     if (op.creditAction === 'new') {
-      // Avant le remboursement, le crédit ne diminue pas le stock
       if (c) c.status = 'approved';
     } else if (op.creditAction === 'pay') {
       if (c) {
         const wasOpen = Number(c.remaining || 0) > 0;
         c.paid = Number(c.paid || 0) + total;
         c.remaining = Math.max(0, Number(c.total || 0) - c.paid);
-        // Après remboursement validé : diminuer le stock (global + vendeur) et le solde du vendeur concerné
         if (wasOpen && c.remaining === 0 && !c._stockDeducted && c.prodId) {
           const cQty = Number(c.qty || 0);
           adjustGlobalStock(c.prodId, -cQty);
@@ -1844,6 +1889,12 @@ function undoOpEffect(op) {
     adjustVendorStock(op.vendorId, op.prodId, qty);
   } else if (op.type === 'versement') {
     if (v) v.due = Number(v.due || 0) + total;
+  } else if (op.type === 'remboursement') {
+    if (v) v.due = Number(v.due || 0) + total;
+    if (op.refundMode !== 'especes' && op.prodId && qty > 0) {
+      adjustGlobalStock(op.prodId, -qty);
+      adjustVendorStock(op.vendorId, op.prodId, -qty);
+    }
   } else if (op.type === 'perte') {
     if (v) v.due = Number(v.due || 0) + total;
     adjustGlobalStock(op.prodId, qty);
@@ -2011,8 +2062,8 @@ function renderRequests() {
   document.getElementById('requestsList').innerHTML = list.map(o => `
     <div class="list-item">
       <div>
-        <div class="li-title">${o.type.toUpperCase()} — ${state.vendors[o.vendorId]?.name || o.vendorId} ${o.vendorToId ? '→ ' + state.vendors[o.vendorToId]?.name : ''}</div>
-        <div class="li-sub">${o.date} ${o.prodName ? '• ' + o.prodName + ' x' + o.qty : ''} ${isAdmin && o.benefit ? '• Bén: +' + fmt(o.benefit) : ''} ${o.motif ? '• Motif: ' + o.motif : ''}</div>
+        <div class="li-title">${o.type.toUpperCase()}${o.refundMode ? ' (' + o.refundMode + ')' : ''} — ${state.vendors[o.vendorId]?.name || o.vendorId} ${o.vendorToId ? '→ ' + state.vendors[o.vendorToId]?.name : ''}</div>
+        <div class="li-sub">${o.date} ${o.prodName ? '• ' + o.prodName + ' x' + o.qty : ''} ${o.client ? '• Client: ' + o.client : ''} ${isAdmin && o.benefit ? '• Bén: +' + fmt(o.benefit) : ''} ${o.motif ? '• Motif: ' + o.motif : ''}</div>
         <span class="badge b-pending">En attente validation admin</span>
       </div>
       <div style="text-align:right;">
@@ -2064,7 +2115,7 @@ function renderReports() {
   const hist = state.operations.filter(o => isAdmin || o.vendorId === currentUser.id).slice(0, 25);
   document.getElementById('historyList').innerHTML = hist.map(o => `
     <div class="list-item">
-      <div><div class="li-title">${o.type.toUpperCase()} — ${state.vendors[o.vendorId]?.name || o.vendorId}</div><div class="li-sub">${o.date} ${o.prodName ? '• ' + o.prodName + ' x' + o.qty : ''} ${isAdmin && o.benefit ? '• Bén: +' + fmt(o.benefit) : ''} ${o.motif ? '• Motif: ' + o.motif : ''}</div><span class="badge ${o.status==='approved'?'b-ok':o.status==='rejected'?'b-no':'b-pending'}">${o.status==='approved'?'Validé':o.status==='rejected'?'Refusé':'En attente'}</span></div>
+      <div><div class="li-title">${o.type.toUpperCase()}${o.refundMode ? ' (' + o.refundMode + ')' : ''} — ${state.vendors[o.vendorId]?.name || o.vendorId}</div><div class="li-sub">${o.date} ${o.prodName ? '• ' + o.prodName + ' x' + o.qty : ''} ${isAdmin && o.benefit ? '• Bén: +' + fmt(o.benefit) : ''} ${o.motif ? '• Motif: ' + o.motif : ''}</div><span class="badge ${o.status==='approved'?'b-ok':o.status==='rejected'?'b-no':'b-pending'}">${o.status==='approved'?'Validé':o.status==='rejected'?'Refusé':'En attente'}</span></div>
       <div style="text-align:right;">
         ${isAdmin ? `<div class="li-amt">${fmt(o.total)}</div>` : ''}
         ${isAdmin ? `<div style="margin-top:4px;"><button class="btn-sm btn-no" onclick="cancelOrDeleteOp('${o.id}')">${o.status==='approved'?'Annuler':'Supprimer'}</button></div>` : ''}
